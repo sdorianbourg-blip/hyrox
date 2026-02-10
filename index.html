@@ -1,0 +1,2407 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HYROX DUO - PLANNING SEMAINE OPTIMISÉ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    .font-oswald { font-family: 'Oswald', sans-serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 0, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 0, 0.6); }
+    }
+    
+    .countdown-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-slide-in { animation: slide-in 0.5s ease-out forwards; }
+    
+    .intensity-bar {
+      background: linear-gradient(90deg, #ff6b00, #ff9500);
+      transition: width 0.5s ease-out;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .day-card {
+      transition: all 0.3s ease;
+    }
+    
+    .day-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(255, 107, 0, 0.2);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #ff6b00, #ff9500);
+      color: white;
+    }
+
+    .load-indicator {
+      display: inline-block;
+      height: 8px;
+      border-radius: 4px;
+      margin: 0 2px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white font-inter overflow-auto">
+  <div id="app" class="h-full w-full flex flex-col"><!-- Header -->
+   <header class="bg-black/50 backdrop-blur-lg border-b border-orange-500/30 px-4 py-3 flex-shrink-0">
+    <div class="flex items-center justify-between max-w-7xl mx-auto">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+       <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" />
+       </svg>
+      </div>
+      <div>
+       <h1 class="font-oswald text-xl font-bold text-orange-500 tracking-wider">HYROX DUO</h1>
+       <p class="text-xs text-orange-400 font-semibold">🎯 SUB 1H05 — SEMAINE OPTIMISÉE</p>
+      </div>
+     </div>
+     <div id="countdown-badge" class="countdown-glow bg-gradient-to-r from-orange-600 to-orange-500 px-4 py-2 rounded-full"><span class="font-oswald text-sm font-semibold" id="countdown-text">J-00</span>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-black/30 px-4 py-3 flex-shrink-0 border-b border-gray-700 overflow-x-auto">
+    <div class="flex gap-1 max-w-7xl mx-auto min-w-full"><button onclick="showTab('overview')" id="tab-overview" class="tab-btn tab-active px-6 py-3 rounded-t-lg text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0"> 📋 Vue d'ensemble </button> <button onclick="showTab('lundi')" id="tab-lundi" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🔴 Lundi </button> <button onclick="showTab('mardi')" id="tab-mardi" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🔵 Mardi </button> <button onclick="showTab('mercredi')" id="tab-mercredi" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🟡 Mercredi </button> <button onclick="showTab('jeudi')" id="tab-jeudi" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🟢 Jeudi </button> <button onclick="showTab('vendredi')" id="tab-vendredi" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🟣 Vendredi </button> <button onclick="showTab('samedi')" id="tab-samedi" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> ⚫ Samedi </button> <button onclick="showTab('dimanche')" id="tab-dimanche" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> ⚪ Dimanche </button> <button onclick="showTab('wellness')" id="tab-wellness" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> ��� Wellness </button> <button onclick="showTab('pace-calc')" id="tab-pace-calc" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🏃 Allures Cibles </button> <button onclick="showTab('stations')" id="tab-stations" class="tab-btn px-6 py-3 rounded-t-lg text-sm font-semibold bg-gray-800 hover:bg-gray-700 transition-all whitespace-nowrap flex-shrink-0"> 🏁 Stations HYROX </button>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="flex-1 overflow-auto p-4">
+    <div class="max-w-7xl mx-auto"><!-- OVERVIEW TAB -->
+     <div id="panel-overview" class="tab-panel space-y-6"><!-- Weekly Load Distribution -->
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-orange-400 mb-6">📊 DISTRIBUTION DE CHARGE</h2>
+       <div class="grid grid-cols-7 gap-2 mb-8">
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-red-500/50 to-red-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-24 bg-red-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Lundi</p>
+         <p class="text-xs text-gray-400">Force Bas</p>
+         <p class="text-xs text-red-400 font-bold">RPE 7/10</p>
+        </div>
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-blue-500/50 to-blue-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-28 bg-blue-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Mardi</p>
+         <p class="text-xs text-gray-400">Course Qualité</p>
+         <p class="text-xs text-blue-400 font-bold">RPE 8/10</p>
+        </div>
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-orange-500/50 to-orange-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-24 bg-orange-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Mercredi</p>
+         <p class="text-xs text-gray-400">Force Haut</p>
+         <p class="text-xs text-orange-400 font-bold">RPE 7/10</p>
+        </div>
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-green-500/50 to-green-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-28 bg-green-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Jeudi</p>
+         <p class="text-xs text-gray-400">Engine Mix</p>
+         <p class="text-xs text-green-400 font-bold">RPE 8/10</p>
+        </div>
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-purple-500/50 to-purple-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-12 bg-purple-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Vendredi</p>
+         <p class="text-xs text-gray-400">Renfo/Prévent</p>
+         <p class="text-xs text-purple-400 font-bold">RPE 4/10</p>
+        </div>
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-yellow-500/50 to-yellow-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-20 bg-yellow-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Samedi</p>
+         <p class="text-xs text-gray-400">Aérobie Long</p>
+         <p class="text-xs text-yellow-400 font-bold">RPE 5/10</p>
+        </div>
+        <div class="text-center">
+         <div class="h-32 bg-gradient-to-t from-gray-500/50 to-gray-500/10 rounded-lg mb-2 flex items-end justify-center">
+          <div class="w-full h-8 bg-gray-500/70 rounded-t"></div>
+         </div>
+         <p class="text-sm font-semibold">Dimanche</p>
+         <p class="text-xs text-gray-400">OFF / Actif</p>
+         <p class="text-xs text-gray-400 font-bold">RPE 2/10</p>
+        </div>
+       </div><!-- Weekly Summary -->
+       <div class="grid grid-cols-3 gap-4">
+        <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4 text-center">
+         <div class="text-3xl mb-2">
+          ����
+         </div>
+         <div class="font-oswald text-lg font-bold text-green-400">
+          2 pics haute intensité
+         </div>
+         <div class="text-xs text-green-300">
+          Mardi + Jeudi = 8-8/10 RPE
+         </div>
+        </div>
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 text-center">
+         <div class="text-3xl mb-2">
+          ⚖️
+         </div>
+         <div class="font-oswald text-lg font-bold text-blue-400">
+          2 renfo modérés
+         </div>
+         <div class="text-xs text-blue-300">
+          Lundi + Mercredi = 7/10 RPE
+         </div>
+        </div>
+        <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4 text-center">
+         <div class="text-3xl mb-2">
+          🔄
+         </div>
+         <div class="font-oswald text-lg font-bold text-purple-400">
+          2 jours légers
+         </div>
+         <div class="text-xs text-purple-300">
+          Vendredi + Samedi = 4-5/10 RPE
+         </div>
+        </div>
+       </div>
+      </div><!-- Weekly Structure -->
+      <div class="glass-card rounded-2xl p-6">
+       <h2 class="font-oswald text-2xl font-bold text-orange-400 mb-6">🗓️ STRUCTURE HEBDOMADAIRE</h2>
+       <div class="grid grid-cols-1 gap-4"><!-- Lundi -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-red-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-red-400">🔴 LUNDI — Force Bas + Locomotion</h3>
+           <p class="text-xs text-gray-400 mt-1">💪 Force • 🏃 Coordination • Athlétique (0% Hyrox)</p>
+          </div>
+          <div class="bg-red-500/20 border border-red-500/30 px-3 py-1 rounded-full"><span class="text-red-300 font-semibold text-sm">RPE 7/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p>• Squat lourd (5×3–5 @ 80��85%)</p>
+          <p>• Split squat marchée chargée</p>
+          <p>• Step-up explosif</p>
+          <p>• Sled léger OR marches côte</p>
+          <p>• Core anti-extension</p>
+          <p><strong>Dur��e:</strong> 60–70 min | <strong>Impact:</strong> ÉLEVÉ sur neuro</p>
+         </div>
+        </div><!-- Mardi -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-blue-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-blue-400">🔵 MARDI — Course Qualité (Seuil)</h3>
+           <p class="text-xs text-gray-400 mt-1">🏃 Aérobie haute • Moteur cardiaque • Consolidation</p>
+          </div>
+          <div class="bg-blue-500/20 border border-blue-500/30 px-3 py-1 rounded-full"><span class="text-blue-300 font-semibold text-sm">RPE 8/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p>• 4–6 × 1 km @ 4'00–4'10/km</p>
+          <p>• Récup: 1'15–1'30 entre les efforts</p>
+          <p>• Échauffement: 15'</p>
+          <p>• Retour au calme: 10'</p>
+          <p><strong>Durée:</strong> 45–55 min | <strong>Mantra:</strong> Facilement dur</p>
+         </div>
+        </div><!-- Mercredi -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-orange-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-orange-400">🟡 MERCREDI — Force Haut + Grip</h3>
+           <p class="text-xs text-gray-400 mt-1">💪 Force transférable • Stabilité • Endurance de force</p>
+          </div>
+          <div class="bg-orange-500/20 border border-orange-500/30 px-3 py-1 rounded-full"><span class="text-orange-300 font-semibold text-sm">RPE 7/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p>• Tractions lestées (4×5–6)</p>
+          <p>• Bench ou DB press (4×6–8)</p>
+          <p>• Row lourd (4×5–6)</p>
+          <p>• Carries variés (overhead, suitcase)</p>
+          <p>• Gainage rotation (3×10/côté)</p>
+          <p><strong>Durée:</strong> 55–65 min | <strong>Focus:</strong> Pas d'échec musculaire</p>
+         </div>
+        </div><!-- Jeudi -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-green-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-green-400">🟢 JEUDI — Engine Athlétique Intégré</h3>
+           <p class="text-xs text-gray-400 mt-1">⚡ Cardio + Coordination • Puissance sous fatigue</p>
+          </div>
+          <div class="bg-green-500/20 border border-green-500/30 px-3 py-1 rounded-full"><span class="text-green-300 font-semibold text-sm">RPE 8/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p><strong>Format:</strong> 3–4 tours</p>
+          <p>• 400 m run RAPIDE</p>
+          <p>• 15 Med Ball Slams OR 20 KB swings</p>
+          <p>• 400 m run RAPIDE</p>
+          <p>• Récup: 2–3 min entre tours</p>
+          <p><strong>Durée:</strong> 35–40 min | <strong>Objectif:</strong> Maintenir la puissance</p>
+         </div>
+        </div><!-- Vendredi -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-purple-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-purple-400">🟣 VENDREDI — Renfo/Prophylaxie</h3>
+           <p class="text-xs text-gray-400 mt-1">🛡️ Prévention ��� Mobilité • Longévité</p>
+          </div>
+          <div class="bg-purple-500/20 border border-purple-500/30 px-3 py-1 rounded-full"><span class="text-purple-300 font-semibold text-sm">RPE 4/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p>• Pieds/mollets (corde, équilibre)</p>
+          <p>• Ischios excentriques (isométriques)</p>
+          <p>• Hanches (bande élastique)</p>
+          <p>• Dos (band pulls, Y-T-W)</p>
+          <p>• Respiration diaphragmatique</p>
+          <p><strong>Durée:</strong> 35–40 min | <strong>Tempo:</strong> Lent, concentré</p>
+         </div>
+        </div><!-- Samedi -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-yellow-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-yellow-400">🟡 SAMEDI — Sortie Aérobie Structurée</h3>
+           <p class="text-xs text-gray-400 mt-1">🏃 Aérobie basse • Endurance fondamentale</p>
+          </div>
+          <div class="bg-yellow-500/20 border border-yellow-500/30 px-3 py-1 rounded-full"><span class="text-yellow-300 font-semibold text-sm">RPE 5/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p>• 45–55' run continu</p>
+          <p>• Allure: 4'50–5'10/km (facile)</p>
+          <p>• Intégrer: éducatifs, lignes droites</p>
+          <p>• Relâchement musculaire</p>
+          <p><strong>Durée:</strong> 50–60 min | <strong>Sensation:</strong> Tu dois ressortir frais</p>
+         </div>
+        </div><!-- Dimanche -->
+        <div class="day-card glass-card rounded-xl p-4 border-l-4 border-gray-500">
+         <div class="flex items-start justify-between mb-3">
+          <div>
+           <h3 class="font-oswald text-lg font-bold text-gray-300">⚪ DIMANCHE — R��cupération Active</h3>
+           <p class="text-xs text-gray-400 mt-1">🧘 Mobilité • Mental • OFF</p>
+          </div>
+          <div class="bg-gray-500/20 border border-gray-500/30 px-3 py-1 rounded-full"><span class="text-gray-300 font-semibold text-sm">RPE 2/10</span>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm text-gray-300 bg-gray-800/30 p-3 rounded-lg">
+          <p>• Yoga / Pilates (30–40 min)</p>
+          <p>• Marche facile (15–20 min)</p>
+          <p>• Étirements + respiration</p>
+          <p>• OU: Complètement OFF</p>
+          <p><strong>Durée:</strong> 30–50 min | <strong>Objectif:</strong> Préparer la semaine suivante</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Key Principles -->
+      <div class="glass-card rounded-2xl p-6">
+       <h2 class="font-oswald text-lg font-bold text-green-400 mb-4">🎯 PRINCIPES CLÉS DE CETTE SEMAINE</h2>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex gap-3 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg"><span class="text-2xl flex-shrink-0">📊</span>
+         <div>
+          <h4 class="font-semibold text-blue-300 mb-1">Polarisation de charge</h4>
+          <p class="text-sm text-gray-300">Mardi + Jeudi = haute intensité (8/10). Lundi + Mercredi = modéré (7/10). Vendredi + Samedi = faible (4–5/10).</p>
+         </div>
+        </div>
+        <div class="flex gap-3 p-3 bg-green-500/10 border border-green-500/30 rounded-lg"><span class="text-2xl flex-shrink-0">⚡</span>
+         <div>
+          <h4 class="font-semibold text-green-300 mb-1">Pas 2 jours durs consécutifs</h4>
+          <p class="text-sm text-gray-300">Mardi (cardio intense) → Mercredi (renfo modéré) → Jeudi (engine intensity) → Vendredi (RÉCUPÉRATION active).</p>
+         </div>
+        </div>
+        <div class="flex gap-3 p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg"><span class="text-2xl flex-shrink-0">🎭</span>
+         <div>
+          <h4 class="font-semibold text-orange-300 mb-1">Domaines complémentaires</h4>
+          <p class="text-sm text-gray-300">Force Bas (loco) → Cardio → Force Haut → Cardio (coordination) → Prévention → Aérobie long.</p>
+         </div>
+        </div>
+        <div class="flex gap-3 p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg"><span class="text-2xl flex-shrink-0">🔄</span>
+         <div>
+          <h4 class="font-semibold text-purple-300 mb-1">Récupération intentionnelle</h4>
+          <p class="text-sm text-gray-300">Vendredi c'est la prophylaxie, Samedi c'est l'aérobie fondamentale. Dimanche: OFF ou actif très léger.</p>
+         </div>
+        </div>
+        <div class="flex gap-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg"><span class="text-2xl flex-shrink-0">💪</span>
+         <div>
+          <h4 class="font-semibold text-red-300 mb-1">Adaptabilité</h4>
+          <p class="text-sm text-gray-300">Si tu sens que jeudi est trop dur, renforce vendredi → raccourcis samedi. Écoute ton corps.</p>
+         </div>
+        </div>
+        <div class="flex gap-3 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg"><span class="text-2xl flex-shrink-0">📈</span>
+         <div>
+          <h4 class="font-semibold text-blue-300 mb-1">Progression sur 8 semaines</h4>
+          <p class="text-sm text-gray-300">Semaines 1–4: Base. Semaines 5–6: Pics. Semaines 7–8: Taper (réduction progressive).</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Energy Systems -->
+      <div class="glass-card rounded-2xl p-6">
+       <h2 class="font-oswall text-lg font-bold text-blue-400 mb-4">⚙️ SYSTÈMES ÉNERGÉTIQUES SOLLICITÉS</h2>
+       <div class="space-y-3">
+        <div class="flex items-center gap-4 p-3 bg-gray-800/50 rounded-lg">
+         <div class="font-oswald font-bold text-orange-400">
+          Lundi
+         </div>
+         <div class="flex-1 text-sm text-gray-300">
+          ATP-PC (force explosive) + Aérobie (récup)
+         </div>
+         <div class="text-xs text-orange-400">
+          Neuro dominant
+         </div>
+        </div>
+        <div class="flex items-center gap-4 p-3 bg-gray-800/50 rounded-lg">
+         <div class="font-oswald font-bold text-blue-400">
+          Mardi
+         </div>
+         <div class="flex-1 text-sm text-gray-300">
+          Aérobie haute (VO₂ submax) + glycolytique
+         </div>
+         <div class="text-xs text-blue-400">
+          Cardio haute intensité
+         </div>
+        </div>
+        <div class="flex items-center gap-4 p-3 bg-gray-800/50 rounded-lg">
+         <div class="font-oswald font-bold text-orange-400">
+          Mercredi
+         </div>
+         <div class="flex-1 text-sm text-gray-300">
+          ATP-PC (force) + Aérobie (carries)
+         </div>
+         <div class="text-xs text-orange-400">
+          Neuro + endurance de force
+         </div>
+        </div>
+        <div class="flex items-center gap-4 p-3 bg-gray-800/50 rounded-lg">
+         <div class="font-oswald font-bold text-green-400">
+          Jeudi
+         </div>
+         <div class="flex-1 text-sm text-gray-300">
+          Aérobie + ATP-PC (med ball) + glycolytique
+         </div>
+         <div class="text-xs text-green-400">
+          Intégration complète
+         </div>
+        </div>
+        <div class="flex items-center gap-4 p-3 bg-gray-800/50 rounded-lg">
+         <div class="font-oswald font-bold text-purple-400">
+          Vendredi
+         </div>
+         <div class="flex-1 text-sm text-gray-300">
+          Aérobie basse + contrôle moteur
+         </div>
+         <div class="text-xs text-purple-400">
+          Prévention
+         </div>
+        </div>
+        <div class="flex items-center gap-4 p-3 bg-gray-800/50 rounded-lg">
+         <div class="font-oswald font-bold text-yellow-400">
+          Samedi
+         </div>
+         <div class="flex-1 text-sm text-gray-300">
+          Aérobie basse (pas plus)
+         </div>
+         <div class="text-xs text-yellow-400">
+          Fondamentale
+         </div>
+        </div>
+       </div>
+      </div><!-- Progressive Overload Strategy -->
+      <div class="glass-card rounded-2xl p-6">
+       <h2 class="font-oswald text-lg font-bold text-red-400 mb-4">��� STRATÉGIE DE PROGRESSION</h2>
+       <div class="space-y-3">
+        <div class="p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+         <h4 class="font-semibold text-red-300 mb-2">Lundi (Force Bas)</h4>
+         <p class="text-sm text-gray-300">• Semaines 1–2: Établir le tempo (5×3)</p>
+         <p class="text-sm text-gray-300">• Semaines 3–4: Augmenter les reps (5×5)</p>
+         <p class="text-sm text-gray-300">• Semaines 5–6: Poids + tempo (4×6 plus lourd)</p>
+         <p class="text-sm text-gray-300">• Semaines 7–8: Dégression progressive (taper)</p>
+        </div>
+        <div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+         <h4 class="font-semibold text-blue-300 mb-2">Mardi (Course Qualité)</h4>
+         <p class="text-sm text-gray-300">• Semaines 1–2: 4 × 1 km @ 4'10–4'15</p>
+         <p class="text-sm text-gray-300">• Semaines 3–4: 5 × 1 km @ 4'05–4'10</p>
+         <p class="text-sm text-gray-300">�� Semaines 5���6: 6 × 1 km @ 4'00–4'05 (ou 2 × 2 km)</p>
+         <p class="text-sm text-gray-300">• Semaines 7–8: Raccourcir (3 × 1 km rapide)</p>
+        </div>
+        <div class="p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+         <h4 class="font-semibold text-orange-300 mb-2">Mercredi (Force Haut)</h4>
+         <p class="text-sm text-gray-300">• Progression par technique (moins d'épingles, plus de contrôle)</p>
+         <p class="text-sm text-gray-300">����� Augmenter la charge des carries progressivement</p>
+        </div>
+        <div class="p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+         <h4 class="font-semibold text-green-300 mb-2">Jeudi (Engine Mix)</h4>
+         <p class="text-sm text-gray-300">• Semaines 1–2: 3 tours lents (2'30 récup)</p>
+         <p class="text-sm text-gray-300">• Semaines 3��4: 4 tours modérés (2'00 récup)</p>
+         <p class="text-sm text-gray-300">• Semaines 5–6: 4 tours rapides (1'45 récup)</p>
+         <p class="text-sm text-gray-300">• Semaines 7–8: Réduit drastiquement (2 tours, allure compétition)</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- HYROX STATIONS TAB (NEW) -->
+     <div id="panel-stations" class="tab-panel hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-orange-400 mb-2">🏁 STATIONS HYROX — PRESCRIPTIONS PRÉCISES (10 segments)</h2>
+       <p class="text-xs text-gray-400 mb-6">RUN 1 → SKI → SLED PUSH → SLED PULL → BURPEES → ROW → FARMERS → LUNGES → WALL BALLS → RUN 2</p><!-- RUN 1 (1000m) - START -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-blue-500 animate-slide-in" style="animation-delay: 0.05s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          🏃
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-blue-400">RUN 1 (1000m) — DÉPART</h3>
+          <p class="text-xs text-gray-400">Course contrôlée — Démarrage athlétique</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
+         <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-blue-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-blue-400">4'15–4'25</p>
+          <p class="text-xs text-gray-400 mt-1">1000 m</p>
+         </div>
+         <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-blue-300 mb-1">Allure</p>
+          <p class="font-oswald text-2xl font-bold text-blue-400">4'15–4'25</p>
+          <p class="text-xs text-gray-400 mt-1">/km</p>
+         </div>
+         <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-blue-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-blue-400">7–8/10</p>
+          <p class="text-xs text-gray-400 mt-1">Contrôlé</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-blue-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 1000 m (départ compétition)</li>
+          <li>• <strong>Temps cible:</strong> 4'15–4'25</li>
+          <li>• <strong>Allure cible:</strong> 4'15–4'25/km</li>
+          <li>• <strong>Format:</strong> 1000m ensemble DUO (pas de relais)</li>
+          <li>• <strong>Objectif:</strong> Démarrage intelligent, pas d'explosion</li>
+         </ul>
+        </div>
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-blue-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Démarrage:</strong> Agressif mais CONTRÔLÉ (pas de sprint)</li>
+          <li>✅ <strong>Allure régulière:</strong> 4'15–4'25/km constant</li>
+          <li>✅ <strong>Respiration:</strong> Rhythmée et contrôlée</li>
+          <li>✅ <strong>Ensemble DUO:</strong> Courez côte à côte, pas de compétition entre vous</li>
+          <li>✅ <strong>Focus mental:</strong> Tu vas avoir 8 stations après, reste frais!</li>
+         </ul>
+        </div>
+       </div><!-- Station 1: SKI ERGOMETER (1000m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-cyan-500 animate-slide-in" style="animation-delay: 0.1s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-cyan-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          1
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-cyan-400">SKI ERGOMETER (1000m)</h3>
+          <p class="text-xs text-gray-400">Cardio total body — Démarrage intense</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-cyan-600/20 border border-cyan-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-cyan-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-cyan-400">3'40–4'00</p>
+          <p class="text-xs text-gray-400 mt-1">1000 m</p>
+         </div>
+         <div class="bg-cyan-600/20 border border-cyan-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-cyan-300 mb-1">Allure/500m</p>
+          <p class="font-oswald text-2xl font-bold text-cyan-400">1'50–1'55</p>
+          <p class="text-xs text-gray-400 mt-1">Cible entraînement</p>
+         </div>
+         <div class="bg-cyan-600/20 border border-cyan-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-cyan-300 mb-1">Répartition</p>
+          <p class="font-oswald text-2xl font-bold text-cyan-400">500/500</p>
+          <p class="text-xs text-gray-400 mt-1">Ou 4×250m</p>
+         </div>
+         <div class="bg-cyan-600/20 border border-cyan-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-cyan-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-cyan-400">8–9/10</p>
+          <p class="text-xs text-gray-400 mt-1">Intense</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-cyan-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 1000 m (machine ski)</li>
+          <li>• <strong>Temps cible compétition:</strong> 3'40–4'00</li>
+          <li>• <strong>Entraînement (allure/500m):</strong> 1'50–1'55</li>
+          <li>��� <strong>Répartition DUO:</strong> 500m/500m OU 4×250m si gros cardio</li>
+          <li>• <strong>Objectif:</strong> Machine = démarrage puissant, énorme cardio</li>
+         </ul>
+        </div>
+        <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-cyan-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Démarrage explosif:</strong> Les 100m premiers = 90% effort</li>
+          <li>✅ <strong>Jambes + bras synchronisés:</strong> Pas d'asymétrie</li>
+          <li>✅ <strong>Cadence rapide:</strong> 80–90 coups/min (puissance)</li>
+          <li>✅ <strong>Relais en DUO:</strong> Échange fluide, pas d'arrêt</li>
+          <li>✅ <strong>Dernier 250m:</strong> Hold pace ou accélère si possible</li>
+         </ul>
+        </div>
+       </div><!-- Station 2: SLED PUSH (4×12.5m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-red-500 animate-slide-in" style="animation-delay: 0.2s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          2
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-red-400">SLED PUSH (4×12.5m)</h3>
+          <p class="text-xs text-gray-400">Puissance basse — Force d'appui</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-red-300 mb-1">Charge MEN OPEN</p>
+          <p class="font-oswald text-2xl font-bold text-red-400">152 kg</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-red-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-red-400">3'00–3'30</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-red-300 mb-1">Répartition</p>
+          <p class="font-oswald text-2xl font-bold text-red-400">1 pousse</p>
+          <p class="text-xs text-gray-400 mt-1">= 1 longueur</p>
+         </div>
+         <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-red-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-red-400">8–9/10</p>
+          <p class="text-xs text-gray-400 mt-1">Puissance</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-red-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 4 × 12.5 m = 50 m total (relais DUO)</li>
+          <li>• <strong>Charge:</strong> 152 kg (hommes OPEN)</li>
+          <li>• <strong>Temps cible:</strong> 3'00–3'30</li>
+          <li>• <strong>Stratégie:</strong> 1 pousse = 1 longueur (12.5m), puis relais</li>
+          <li>• <strong>Entraînement:</strong> Sled +10–15% plus lourd que course</li>
+         </ul>
+        </div>
+        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-red-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Posture:</strong> Jambes fléchies, core gainé, mains large</li>
+          <li>✅ <strong>Démarrage explosif:</strong> Premiers pas = moitié de la vitesse</li>
+          <li>✅ <strong>Poussées continues:</strong> Pas en saccades, glisse régulière</li>
+          <li>✅ <strong>Relais DUO:</strong> Alternez toutes les longueurs (fluide)</li>
+          <li>✅ <strong>Entraînement:</strong> Habitue-toi à +10–15% plus lourd</li>
+         </ul>
+        </div>
+       </div><!-- Station 3: SLED PULL (4×12.5m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-orange-500 animate-slide-in" style="animation-delay: 0.3s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          3
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-orange-400">SLED PULL (4×12.5m)</h3>
+          <p class="text-xs text-gray-400">Tirage musculation — Gainage intense</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-orange-300 mb-1">Charge MEN OPEN</p>
+          <p class="font-oswald text-2xl font-bold text-orange-400">103 kg</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-orange-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-orange-400">3'00–3'20</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-orange-300 mb-1">Répartition</p>
+          <p class="font-oswald text-2xl font-bold text-orange-400">50m relais</p>
+          <p class="text-xs text-gray-400 mt-1">DUO</p>
+         </div>
+         <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-orange-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-orange-400">8–9/10</p>
+          <p class="text-xs text-gray-400 mt-1">Intense</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-orange-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 4 × 12.5 m = 50 m total (relais DUO)</li>
+          <li>• <strong>Charge:</strong> 103 kg (hommes OPEN)</li>
+          <li>• <strong>Temps cible:</strong> 3'00–3'20</li>
+          <li>• <strong>Technique:</strong> Tirage bras + gainage (PAS uniquement bras!)</li>
+          <li>• <strong>Entraînement:</strong> Tirages lourds + cordes + traîneau lent</li>
+         </ul>
+        </div>
+        <div class="bg-orange-500/10 border border-orange-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-orange-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Position:</strong> Core gainé, dos droit, tirage bras engagé</li>
+          <li>✅ <strong>Tirage mécanique:</strong> Jambes poussent + bras tirent (80/20)</li>
+          <li>✅ <strong>Pas bras uniquement:</strong> C'est une erreur classique = moins de vitesse</li>
+          <li>✅ <strong>Relais DUO:</strong> Fluidité entre échanges</li>
+          <li>✅ <strong>Entraînement:</strong> Développe grip fatigué + endurance de tirage</li>
+         </ul>
+        </div>
+       </div><!-- Station 4: BURPEE BROAD JUMP (80m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-green-500 animate-slide-in" style="animation-delay: 0.4s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          4
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-green-400">BURPEE BROAD JUMP (80m)</h3>
+          <p class="text-xs text-gray-400">Plyométrie relais ��� Endurance explosive</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-green-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-green-400">4'00–4'30</p>
+          <p class="text-xs text-gray-400 mt-1">80m DUO</p>
+         </div>
+         <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-green-300 mb-1">Répartition</p>
+          <p class="font-oswald text-2xl font-bold text-green-400">10m relais</p>
+          <p class="text-xs text-gray-400 mt-1">Rapides</p>
+         </div>
+         <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-green-300 mb-1">Rythme</p>
+          <p class="font-oswald text-2xl font-bold text-green-400">3–4 sec</p>
+          <p class="text-xs text-gray-400 mt-1">par burpee</p>
+         </div>
+         <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-green-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-green-400">9/10</p>
+          <p class="text-xs text-gray-400 mt-1">Max intensité</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-green-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 80 m total (10m chacun dans relais)</li>
+          <li>• <strong>Format:</strong> 1 burpee → 1 broad jump = 1 cycle</li>
+          <li>• <strong>Temps cible:</strong> 4'00–4'30</li>
+          <li>• <strong>Rythme:</strong> 1 burpee toutes les 3–4 sec</li>
+          <li>• <strong>Entraînement:</strong> Séries longues non-stop (pas d'arrêt)</li>
+         </ul>
+        </div>
+        <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-green-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Burpee technique:</strong> Descente contrôlée → planche solide → remontée explosive</li>
+          <li>✅ <strong>Broad jump immédiat:</strong> Jambes ensemble, bras dynamiques, distance maxi</li>
+          <li>✅ <strong>Relais DUO:</strong> Échange rapide, pas d'arrêt entre partenaires</li>
+          <li>✅ <strong>Objectif:</strong> Pas d'arrêt = clé = cardio + force</li>
+          <li>✅ <strong>Dernier cycle:</strong> Même qualité que le premier (pas d'écroulement)</li>
+         </ul>
+        </div>
+       </div><!-- Station 5: ROW MACHINE (1000m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-purple-500 animate-slide-in" style="animation-delay: 0.5s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          5
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-purple-400">ROW MACHINE (1000m)</h3>
+          <p class="text-xs text-gray-400">Cardio intensif — Force dorsal</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-purple-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-purple-400">3'30–3'45</p>
+          <p class="text-xs text-gray-400 mt-1">1000m</p>
+         </div>
+         <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-purple-300 mb-1">Allure/500m</p>
+          <p class="font-oswald text-2xl font-bold text-purple-400">1'45–1'50</p>
+          <p class="text-xs text-gray-400 mt-1">Cible</p>
+         </div>
+         <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-purple-300 mb-1">Répartition</p>
+          <p class="font-oswald text-2xl font-bold text-purple-400">500/500</p>
+          <p class="text-xs text-gray-400 mt-1">Relais</p>
+         </div>
+         <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-purple-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-purple-400">8–9/10</p>
+          <p class="text-xs text-gray-400 mt-1">Intense</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-purple-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 1000 m (machine rameur)</li>
+          <li>• <strong>Temps cible compétition:</strong> 3'30–3'45</li>
+          <li>• <strong>Allure cible (par 500m):</strong> 1'45–1'50</li>
+          <li>• <strong>Répartition DUO:</strong> 500m/500m (relais rapide)</li>
+          <li>• <strong>Focus:</strong> Respiration, jambes avant bras</li>
+         </ul>
+        </div>
+        <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-purple-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Séquence:</strong> Jambes d'abord (60%) → dos (30%) → bras terminal (10%)</li>
+          <li>✅ <strong>Respiration:</strong> Expiration pendant le tirage (pull)</li>
+          <li>����� <strong>Puissance jambes:</strong> Mainten grip fatigué tout au long</li>
+          <li>✅ <strong>Relais DUO:</strong> Échange fluide, transition rapide</li>
+          <li>✅ <strong>Dernier 250m:</strong> All-in, accélération maximale</li>
+         </ul>
+        </div>
+       </div><!-- Station 6: FARMERS CARRY (200m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-yellow-500 animate-slide-in" style="animation-delay: 0.6s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          6
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-yellow-400">FARMERS CARRY (200m)</h3>
+          <p class="text-xs text-gray-400">Grip + locomotion — Grip fatigué</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-yellow-300 mb-1">Charge MEN OPEN</p>
+          <p class="font-oswald text-2xl font-bold text-yellow-400">2×24 kg</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-yellow-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-yellow-400">2'00–2'20</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-yellow-300 mb-1">Distance</p>
+          <p class="font-oswald text-2xl font-bold text-yellow-400">200 m</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-yellow-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-yellow-400">7–8/10</p>
+          <p class="text-xs text-gray-400 mt-1">Grip</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-yellow-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 200 m total (relais DUO)</li>
+          <li>• <strong>Charge:</strong> 2 × 24 kg (hommes OPEN)</li>
+          <li>• <strong>Répartition:</strong> 50 m relais (échanges rapides)</li>
+          <li>• <strong>Temps cible:</strong> 2'00–2'20</li>
+          <li>• <strong>Entraînement:</strong> Carries lourds + grip fatigué + course ensuite</li>
+         </ul>
+        </div>
+        <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-yellow-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Position:</strong> Dos droit, épaules relâchées, core gainé</li>
+          <li>✅ <strong>Grip en sécurité:</strong> Pas de roulis latéral, stabilité absolue</li>
+          <li>✅ <strong>Marche rapide:</strong> Allure régulière (pas de sprint)</li>
+          <li>✅ <strong>Relais DUO:</strong> 50m chacun, échanges fluides</li>
+          <li>✅ <strong>Post-carry:</strong> Grip fatigué = préparation pour run suivant</li>
+         </ul>
+        </div>
+       </div><!-- Station 7: LUNGES (100m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-indigo-500 animate-slide-in" style="animation-delay: 0.7s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          7
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-indigo-400">LUNGES (100m)</h3>
+          <p class="text-xs text-gray-400">Endurance jambes — Équilibre unilatéral</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-indigo-600/20 border border-indigo-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-indigo-300 mb-1">Distance totale</p>
+          <p class="font-oswald text-2xl font-bold text-indigo-400">100 m</p>
+          <p class="text-xs text-gray-400 mt-1">DUO relais</p>
+         </div>
+         <div class="bg-indigo-600/20 border border-indigo-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-indigo-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-indigo-400">2'30–3'00</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-indigo-600/20 border border-indigo-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-indigo-300 mb-1">Répartition</p>
+          <p class="font-oswald text-2xl font-bold text-indigo-400">50m relais</p>
+          <p class="text-xs text-gray-400 mt-1">Fluide</p>
+         </div>
+         <div class="bg-indigo-600/20 border border-indigo-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-indigo-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-indigo-400">8/10</p>
+          <p class="text-xs text-gray-400 mt-1">Intense</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-indigo-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 100 m total (relais DUO)</li>
+          <li>• <strong>Format:</strong> 1 fente = 1 pas en avant</li>
+          <li>• <strong>Temps cible:</strong> 2'30–3'00</li>
+          <li>• <strong>Répartition:</strong> 50 m chacun (relais rapides)</li>
+          <li>• <strong>Charge:</strong> Poids du corps (ou poids léger optionnel)</li>
+         </ul>
+        </div>
+        <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-indigo-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Posture:</strong> Buste droit, core gainé, pas de basculement avant</li>
+          <li>✅ <strong>Profondeur:</strong> 90° à chaque genou (genou arrière bas)</li>
+          <li>�� <strong>Puissance:</strong> Propulsion via jambe avant, fluide</li>
+          <li>✅ <strong>Rythme:</strong> Rapide mais maîtrisé (pas saccadé)</li>
+          <li>✅ <strong>Relais DUO:</strong> Échange immédiat, pas d'arrêt</li>
+          <li>✅ <strong>Équilibre:</strong> Chaque fente doit être stable (pas de chute)</li>
+         </ul>
+        </div>
+       </div><!-- Station 8: WALL BALLS (100 reps) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-rose-500 animate-slide-in" style="animation-delay: 0.75s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-rose-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          8
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-rose-400">WALL BALLS (100 reps)</h3>
+          <p class="text-xs text-gray-400">Power + endurance cardio — Accumulation reps</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-rose-600/20 border border-rose-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-rose-300 mb-1">Total reps</p>
+          <p class="font-oswald text-2xl font-bold text-rose-400">100</p>
+          <p class="text-xs text-gray-400 mt-1">DUO combiné</p>
+         </div>
+         <div class="bg-rose-600/20 border border-rose-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-rose-300 mb-1">Poids MEN</p>
+          <p class="font-oswald text-2xl font-bold text-rose-400">9 kg</p>
+          <p class="text-xs text-gray-400 mt-1">OPEN</p>
+         </div>
+         <div class="bg-rose-600/20 border border-rose-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-rose-300 mb-1">Temps cible</p>
+          <p class="font-oswald text-2xl font-bold text-rose-400">4'00–5'00</p>
+          <p class="text-xs text-gray-400 mt-1">Total</p>
+         </div>
+         <div class="bg-rose-600/20 border border-rose-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-rose-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-rose-400">8–9/10</p>
+          <p class="text-xs text-gray-400 mt-1">Max cardio</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-rose-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Total:</strong> 100 reps combinées (50 chacun en DUO)</li>
+          <li>• <strong>Poids:</strong> 9 kg (hommes OPEN)</li>
+          <li>• <strong>Cible:</strong> 4'00��5'00 pour 100 reps</li>
+          <li>• <strong>Format:</strong> Relais rapide, pas d'attente entre partenaires</li>
+          <li>• <strong>Hauteur cible:</strong> Ball doit toucher le mur &gt;= 3 m (10 ft)</li>
+         </ul>
+        </div>
+        <div class="bg-rose-500/10 border border-rose-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-rose-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ <strong>Technique d'une rep:</strong> Squat + propulsion explosive + attrape balle</li>
+          <li>✅ <strong>Profondeur squat:</strong> Parallèle au sol (pas trop creux)</li>
+          <li>✅ <strong>Lancer explosif:</strong> Jambes poussent + bras lèvent (coude tendu)</li>
+          <li>✅ <strong>Continuité:</strong> Attrape → descente → répète immédiatement</li>
+          <li>✅ <strong>Rythme:</strong> 1 rep toutes les 2.5–3 secondes en moyenne</li>
+          <li>✅ <strong>Relais DUO:</strong> Passe la balle rapidement (pas de lâcher au sol)</li>
+          <li>✅ <strong>Dernier 20 reps:</strong> Même qualité que le premier (pas d'écroulement)</li>
+         </ul>
+        </div>
+        <div class="bg-rose-500/10 border border-rose-500/30 rounded-lg p-4 mt-4">
+         <h4 class="font-semibold text-rose-300 mb-2">📊 STRATÉGIE RELAIS DUO</h4>
+         <div class="space-y-2 text-xs text-gray-300">
+          <p><strong>Exemple pour 100 reps (50 chacun):</strong></p>
+          <p>• Personne A: 20 reps rapides (1 min 30)</p>
+          <p>• Relais → Personne B: 20 reps rapides</p>
+          <p>• Relais → Personne A: 10 reps</p>
+          <p>• Relais → Personne B: 10 reps</p>
+          <p>• Relais → Personne A: 10 reps (finition)</p>
+          <p>• Relais → Personne B: 10 reps (finition)</p>
+          <p class="mt-2 font-semibold text-rose-400">→ Total: 50 + 50 = 100 | Temps: ~4'30</p>
+         </div>
+        </div>
+       </div><!-- Station 9: RUN 2 (1000m) -->
+       <div class="glass-card rounded-2xl p-6 border-l-4 border-pink-500 animate-slide-in" style="animation-delay: 0.8s">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center font-oswald font-bold text-xl">
+          8
+         </div>
+         <div>
+          <h3 class="font-oswald text-2xl font-bold text-pink-400">RUN 2 (1000m) — FINAL</h3>
+          <p class="text-xs text-gray-400">Gestion de fatigue — Aller aux limites</p>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+         <div class="bg-pink-600/20 border border-pink-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-pink-300 mb-1">Allure cible</p>
+          <p class="font-oswald text-2xl font-bold text-pink-400">4'20–4'30/km</p>
+          <p class="text-xs text-gray-400 mt-1">= 4'20–4'30</p>
+         </div>
+         <div class="bg-pink-600/20 border border-pink-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-pink-300 mb-1">Tempo</p>
+          <p class="font-oswald text-2xl font-bold text-pink-400">AGRESSIF</p>
+          <p class="text-xs text-gray-400 mt-1">Max maintien</p>
+         </div>
+         <div class="bg-pink-600/20 border border-pink-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-pink-300 mb-1">Fréquence</p>
+          <p class="font-oswald text-2xl font-bold text-pink-400">95%+ FCM</p>
+          <p class="text-xs text-gray-400 mt-1">Très haute</p>
+         </div>
+         <div class="bg-pink-600/20 border border-pink-500/30 rounded-lg p-4 text-center">
+          <p class="text-xs text-pink-300 mb-1">RPE</p>
+          <p class="font-oswald text-2xl font-bold text-pink-400">9–10/10</p>
+          <p class="text-xs text-gray-400 mt-1">Limites</p>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+         <h4 class="font-semibold text-pink-300 mb-3">📋 PRESCRIPTION</h4>
+         <ul class="space-y-2 text-sm text-gray-300">
+          <li>• <strong>Distance:</strong> 1000 m (final run)</li>
+          <li>• <strong>Allure cible:</strong> 4'20–4'30/km</li>
+          <li>• <strong>Durée estimée:</strong> 4'20–4'30 minutes</li>
+          <li>• <strong>FC cible:</strong> 95%+ FCM (très haute)</li>
+          <li>• <strong>Objectif:</strong> Passer la ligne le plus vite possible, gestion lactate</li>
+         </ul>
+        </div>
+        <div class="bg-pink-500/10 border border-pink-500/30 rounded-lg p-4">
+         <h4 class="font-semibold text-pink-300 mb-2">💡 CONSEILS D'EXÉCUTION</h4>
+         <ul class="space-y-1 text-xs text-gray-300">
+          <li>✅ Mentale: c'est le dernier 1 km, « leave it all on the track »</li>
+          <li>✅ Départ: accélération immédiate de 4–5 sec/km vs Run 1</li>
+          <li>✅ Gestion: pas d'arrêt mental, jambes relâchées malgré la fatigue</li>
+          <li>✅ Dernier 250m: accélération finale si possible (finish strong)</li>
+          <li>✅ Post: respiration contrôlée, étirements immédiatement après</li>
+         </ul>
+        </div>
+       </div>
+      </div>
+     </div><!-- Individual Day Tabs (Lundi - Dimanche) -->
+     <div id="panel-lundi" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-red-400 mb-4">🔴 LUNDI — FORCE BAS + LOCOMOTION</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-red-400">
+          7/10
+         </div>
+         <div class="text-xs text-red-300">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-red-400">
+          60–70 min
+         </div>
+         <div class="text-xs text-red-300">
+          Durée estimée
+         </div>
+        </div>
+        <div class="bg-red-600/20 border border-red-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-red-400">
+          ÉLEVÉ
+         </div>
+         <div class="text-xs text-red-300">
+          Impact neuro
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-red-300 mb-3">📋 ÉCHAUFFEMENT (10 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• 5 min: Jogging léger + mobilité</li>
+          <li>• 2 × 5 air squats + 5 lunges</li>
+          <li>• 3 × 3 squats progressifs (vide, 40%, 60%)</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-red-300 mb-3">💪 SÉANCE PRINCIPALE (45–50 min)</h3>
+         <div class="space-y-3">
+          <div class="border-l-2 border-red-500 pl-3">
+           <p class="font-semibold text-red-300">A. Squat lourd</p>
+           <p class="text-xs text-gray-400">5 × 3–5 reps @ 80–85%</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 3–4 min entre séries</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Jambes fraîches, explosif, technique propre</p>
+          </div>
+          <div class="border-l-2 border-orange-500 pl-3">
+           <p class="font-semibold text-orange-300">B. Split Squat marchée chargée</p>
+           <p class="text-xs text-gray-400">3 × 20 m (10 m chaque jambe) / 30 kg</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 60–90 sec</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Stabilité dynamique, activation unilatérale</p>
+          </div>
+          <div class="border-l-2 border-yellow-500 pl-3">
+           <p class="font-semibold text-yellow-300">C. Step-up explosif</p>
+           <p class="text-xs text-gray-400">4 × 8/côté (20 kg d'haltère)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 45 sec</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Puissance bas du corps + déplacement</p>
+          </div>
+          <div class="border-l-2 border-green-500 pl-3">
+           <p class="font-semibold text-green-300">D. Sled léger OU marches en côte</p>
+           <p class="text-xs text-gray-400">3 × 60 m push / 60 m marche</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 60 sec</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Lactate, finition athlétique</p>
+          </div>
+          <div class="border-l-2 border-blue-500 pl-3">
+           <p class="font-semibold text-blue-300">E. Core anti-extension</p>
+           <p class="text-xs text-gray-400">3 × 10–12 reps (Pallof press, cable anti-rotation)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 30 sec</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Gainage transverse + contrôle</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-red-300 mb-3">🧘 RETOUR AU CALME (5 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• Respiration contrôlée</li>
+          <li>• Étirements mollets, quads, ischios</li>
+          <li>• Hydratation + protéines</li>
+         </ul>
+        </div>
+        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-red-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ Repos neuro suffisant entre squats (3–4 min)</li>
+          <li>✅ Technique parfaite &gt; poids lourd</li>
+          <li>✅ Ne pas aller à l'échec sur le squat</li>
+          <li>✅ Repérer tes charges avant séance</li>
+          <li>✅ Pas de courbatures excessives = succès</li>
+         </ul>
+        </div>
+       </div>
+      </div>
+     </div><!-- Mardi Tab -->
+     <div id="panel-mardi" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-blue-400 mb-4">🔵 MARDI — COURSE QUALITÉ (SEUIL/ALLURE)</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-blue-400">
+          8/10
+         </div>
+         <div class="text-xs text-blue-300">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-blue-400">
+          45–55 min
+         </div>
+         <div class="text-xs text-blue-300">
+          Durée estimée
+         </div>
+        </div>
+        <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-blue-400">
+          INTENSE
+         </div>
+         <div class="text-xs text-blue-300">
+          Impact cardio
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-blue-300 mb-3">📋 ÉCHAUFFEMENT (15 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>�� 5–7 min: Jogging progressif (5:30 → 4:45)</li>
+          <li>• 4 × 80 m accélérations progressives</li>
+          <li>• 2–3 min récup facile avant la séance</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-blue-300 mb-3">⚡ SÉANCE PRINCIPALE (30–35 min)</h3>
+         <div class="space-y-3">
+          <div class="border-l-2 border-blue-500 pl-3">
+           <p class="font-semibold text-blue-300">Intervalles: 4–6 × 1 km</p>
+           <p class="text-xs text-gray-400 mt-1">Allure cible: 4'00–4'10/km</p>
+           <p class="text-xs text-gray-300">Récup: 1'15–1'30 à allure facile entre les efforts</p>
+           <p class="text-xs text-orange-400 mt-2">💡 Structure suggérée:</p>
+           <p class="text-xs text-gray-300">• 1er km: 4'10 (entrée)</p>
+           <p class="text-xs text-gray-300">• 2e–4e km: 4'00–4'05 (cœur de séance)</p>
+           <p class="text-xs text-gray-300">• Dernier km: Hold si facile, sinon +5–10 sec</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-blue-300 mb-3">🧘 RETOUR AU CALME (10 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• 5–7 min: Trot facile (5:30+)</li>
+          <li>• 2–3 min: Étirements + respiration</li>
+          <li>• Réhydratation + féculents</li>
+         </ul>
+        </div>
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-blue-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ <strong>Régularité &gt; rapidité:</strong> Mieux vaut 4'05 régulier que 3'55 puis 4'20</li>
+          <li>✅ <strong>Respiration stable:</strong> Si tu ne peux pas parler (à 2–3 mots), c'est bon</li>
+          <li>✅ <strong>Ne pas partir trop vite</strong> sur le 1er km</li>
+          <li>✅ <strong>Récup active:</strong> 1'15–1'30 sérieusement faciles (pas "lent")</li>
+          <li>✅ <strong>Sensation finale:</strong> Tu dois pouvoir faire 1 km de plus facilement</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-gray-300 mb-3">📊 PROGRESSION PAR SEMAINE</h3>
+         <div class="space-y-2 text-sm text-gray-300">
+          <p><strong>Sem 1–2:</strong> 4 × 1 km @ 4'10–4'15 | Récup 1'30</p>
+          <p><strong>Sem 3–4:</strong> 5 × 1 km @ 4'05–4'10 | Récup 1'20</p>
+          <p><strong>Sem 5–6:</strong> 6 × 1 km @ 4'00–4'05 | Récup 1'15 (ou 2 × 2 km)</p>
+          <p><strong>Sem 7–8:</strong> 3 × 1 km @ 3'55–4'00 | Taper complet</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Mercredi Tab -->
+     <div id="panel-mercredi" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-orange-400 mb-4">���� MERCREDI — FORCE HAUT + GRIP</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-orange-400">
+          7/10
+         </div>
+         <div class="text-xs text-orange-300">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-orange-400">
+          55–65 min
+         </div>
+         <div class="text-xs text-orange-300">
+          Durée estimée
+         </div>
+        </div>
+        <div class="bg-orange-600/20 border border-orange-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-orange-400">
+          MOD��RÉ
+         </div>
+         <div class="text-xs text-orange-300">
+          Impact neuro
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-orange-300 mb-3">📋 ÉCHAUFFEMENT (10 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• 2 min: Jogging léger + mobilité articulations</li>
+          <li>• Band pull-aparts (2 × 15)</li>
+          <li>• 2 × tractions vides / bench vide</li>
+          <li>• Mobilité épaules (5 min)</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-orange-300 mb-3">💪 SÉANCE PRINCIPALE (40–50 min)</h3>
+         <div class="space-y-3">
+          <div class="border-l-2 border-red-500 pl-3">
+           <p class="font-semibold text-red-300">A. Tractions lestées</p>
+           <p class="text-xs text-gray-400">4 × 5–6 reps (lest mod��ré)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 2–3 min</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Force du dos, grip horizontal</p>
+          </div>
+          <div class="border-l-2 border-orange-500 pl-3">
+           <p class="font-semibold text-orange-300">B. Bench ou DB Press</p>
+           <p class="text-xs text-gray-400">4 × 6–8 reps (modéré, 65–70%)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 2 min</p>
+           <p class="text-xs text-orange-400 mt-1">����� Cible: Force horizontale, stabilité</p>
+          </div>
+          <div class="border-l-2 border-yellow-500 pl-3">
+           <p class="font-semibold text-yellow-300">C. Row lourd (ou Yates Row)</p>
+           <p class="text-xs text-gray-400">4 × 5–6 reps (lourd, 75%+)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 2–3 min</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Force du dos bas, transfert</p>
+          </div>
+          <div class="border-l-2 border-green-500 pl-3">
+           <p class="font-semibold text-green-300">D. Carries variés</p>
+           <p class="text-xs text-gray-400">3 × 40 m (Overhead + Suitcase + Farmer)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 60 sec</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Stabilit��, grip, endurance</p>
+          </div>
+          <div class="border-l-2 border-blue-500 pl-3">
+           <p class="font-semibold text-blue-300">E. Gainage rotation</p>
+           <p class="text-xs text-gray-400">3 × 10/côté (Pallof, cable rotation)</p>
+           <p class="text-xs text-gray-300 mt-1">Temps de repos: 30 sec</p>
+           <p class="text-xs text-orange-400 mt-1">💡 Cible: Stabilité anti-rotation</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-orange-300 mb-3">🧘 RETOUR AU CALME (5–10 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• Mobilité épaules + étirements</li>
+          <li>• Respiration progressive</li>
+          <li>�� Protéines + féculents</li>
+         </ul>
+        </div>
+        <div class="bg-orange-500/10 border border-orange-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-orange-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ Pas d'échec musculaire (3 reps en réserve)</li>
+          <li>✅ Récup suffisante entre les séries (neuro dominant)</li>
+          <li>✅ Variété des carries: overhead + suitcase + farmer = vrai grip</li>
+          <li>✅ Technique propre &gt; poids</li>
+          <li>✅ Cet entra��nement est "support" après mardi, pas compétition</li>
+         </ul>
+        </div>
+       </div>
+      </div>
+     </div><!-- Jeudi Tab -->
+     <div id="panel-jeudi" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-green-400 mb-4">🟢 JEUDI — ENGINE ATHLÉTIQUE INTÉGRÉ</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-green-400">
+          8/10
+         </div>
+         <div class="text-xs text-green-300">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-green-400">
+          35–45 min
+         </div>
+         <div class="text-xs text-green-300">
+          Durée estimée
+         </div>
+        </div>
+        <div class="bg-green-600/20 border border-green-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-green-400">
+          INTENSE
+         </div>
+         <div class="text-xs text-green-300">
+          Impact intégré
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-green-300 mb-3">📋 ÉCHAUFFEMENT (10 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• 5 min: Jogging progressif (5:00 → 4:30)</li>
+          <li>• 4 × 60 m accélérations</li>
+          <li>• 2–3 min: Respiration avant le WOD</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-green-300 mb-3">⚡ SÉANCE PRINCIPALE: FORMAT "ENGINE" (25–35 min)</h3>
+         <div class="space-y-3">
+          <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
+           <p class="font-semibold text-green-300 mb-2">STRUCTURE: 3–4 tours (AMRAP style ou time cap)</p>
+           <p class="text-xs text-gray-400 mb-2">⏱️ Time cap: 30–35 min | Récup: 2��3 min entre tours</p>
+           <div class="space-y-2 mt-3">
+            <div class="border-l-2 border-green-500 pl-3">
+             <p class="font-semibold text-green-300">Rond 1: RUN EXPRESS</p>
+             <p class="text-xs text-gray-300">400 m RAPIDE (allure 4'00–4'10/km)</p>
+             <p class="text-xs text-orange-400">💡 Sorties explosives, pas démarrage progressif</p>
+            </div>
+            <div class="border-l-2 border-orange-500 pl-3">
+             <p class="font-semibold text-orange-300">Rond 2: POWER (choix A ou B)</p>
+             <p class="text-xs text-gray-300"><strong>A)</strong> 15 Med Ball Slams @ 8 kg (rapid contrôle)</p>
+             <p class="text-xs text-gray-300"><strong>B)</strong> 20 KB Swings @ 24 kg (explosion, pas rythme)</p>
+             <p class="text-xs text-orange-400">💡 Cible: Puissance bas du corps sous cardio</p>
+            </div>
+            <div class="border-l-2 border-green-500 pl-3">
+             <p class="font-semibold text-green-300">Rond 3: RUN EXPRESS (bis)</p>
+             <p class="text-xs text-gray-300">400 m RAPIDE (= Rond 1, vise le même temps)</p>
+             <p class="text-xs text-orange-400">💡 Cible: Voir si tu peux hold le pace après effort</p>
+            </div>
+           </div>
+          </div>
+          <div class="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+           <p class="text-xs text-gray-400 mb-2"><strong>EXEMPLE CHRONO (3 tours):</strong></p>
+           <p class="text-xs text-gray-300">• Tour 1 (run + power): 4–5 min</p>
+           <p class="text-xs text-gray-300">• R��cup: 2 min 30</p>
+           <p class="text-xs text-gray-300">• Tour 2 (run + power): 4–5 min</p>
+           <p class="text-xs text-gray-300">• Récup: 2 min 30</p>
+           <p class="text-xs text-gray-300">• Tour 3 (run + power): 4–5 min</p>
+           <p class="text-xs text-orange-400 mt-2">→ <strong>Total: 20–25 min de travail</strong></p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-green-300 mb-3">🧘 RETOUR AU CALME (5��10 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• 5 min: Marche + respiration progressive</li>
+          <li>• Étirements légers</li>
+          <li>• Recharge rapide: sucre + protéine</li>
+         </ul>
+        </div>
+        <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-green-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ <strong>Intention ≠ lenteur:</strong> Chaque 400 m doit être agressif</li>
+          <li>✅ <strong>Power avant cardio ��puisé:</strong> Slams/Swings pendant que tu peux générer de la force</li>
+          <li>✅ <strong>Récup respectée:</strong> 2–3 min = retour neuro, pas juste "moins fatigué"</li>
+          <li>✅ <strong>Pas d'échec sur les slams/swings</strong> (qualité &gt; volume)</li>
+          <li>✅ <strong>RPE final doit être 8/10 max</strong> (vendredi est juste après!)</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-gray-300 mb-3">📊 VARIATIONS PAR SEMAINE</h3>
+         <div class="space-y-2 text-sm text-gray-300">
+          <p><strong>Sem 1–2:</strong> 3 tours | 2'30–3'00 récup | Med Ball OU KB</p>
+          <p><strong>Sem 3–4:</strong> 4 tours | 2'00–2'30 récup | Alternance</p>
+          <p><strong>Sem 5–6:</strong> 4 tours | 1'45–2'00 récup | Tous 400 m "rapides"</p>
+          <p><strong>Sem 7���8:</strong> 2 tours | 3'00 récup | Réduit, qualité = TOP</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Vendredi Tab -->
+     <div id="panel-vendredi" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-purple-400 mb-4">🟣 VENDREDI — RENFO/PROPHYLAXIE</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-purple-400">
+          4/10
+         </div>
+         <div class="text-xs text-purple-300">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-purple-400">
+          35–45 min
+         </div>
+         <div class="text-xs text-purple-300">
+          Durée estimée
+         </div>
+        </div>
+        <div class="bg-purple-600/20 border border-purple-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-purple-400">
+          LÉGER
+         </div>
+         <div class="text-xs text-purple-300">
+          Prévention active
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4 mb-4">
+         <p class="text-sm text-purple-300"><strong>💡 OBJECTIF:</strong> Récupération active + prévention blessures + mobilité</p>
+         <p class="text-xs text-gray-400 mt-2">Pas de fatigue neuromusculaire. Focus: qualité + relâchement.</p>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-purple-300 mb-3">📋 ÉCHAUFFEMENT (5 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• 2 min: Jogging très facile</li>
+          <li>• 3 min: Mobilité générale, respiration</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-purple-300 mb-3">🛡��� SÉANCE PRINCIPALE: CIRCUIT PROPHYLAXIE (30–35 min)</h3>
+         <div class="space-y-3">
+          <div class="border-l-2 border-red-500 pl-3">
+           <p class="font-semibold text-red-300">BLOC 1: Pieds + Mollets (7 min)</p>
+           <div class="space-y-1 text-xs text-gray-300 mt-1">
+            <p>• Corde à sauter (2 × 30 sec) | Récup 20 sec</p>
+            <p>• Équilibre unipodal: 2 × 30 sec/pied | Yeux fermés</p>
+            <p>• Élévations sur pointes (2 × 15 reps) | Lent, contrôle</p>
+            <p>• Massage des pieds (2 min) | Balle, rouleau</p>
+           </div>
+          </div>
+          <div class="border-l-2 border-orange-500 pl-3">
+           <p class="font-semibold text-orange-300">BLOC 2: Ischio + Excentriques (7 min)</p>
+           <div class="space-y-1 text-xs text-gray-300 mt-1">
+            <p>• Nordic hamstring holds: 3 × 10 sec/côté | Très lent</p>
+            <p>• Glute bridge isométrique: 3 × 20 sec | Crispation intentionnelle</p>
+            <p>• Foam rolling ischio: 2 min | Lent, respiration</p>
+           </div>
+          </div>
+          <div class="border-l-2 border-yellow-500 pl-3">
+           <p class="font-semibold text-yellow-300">BLOC 3: Hanches + Mobilité (7 min)</p>
+           <div class="space-y-1 text-xs text-gray-300 mt-1">
+            <p>• Clam shells (band): 2 × 15/côté | Contrôle</p>
+            <p>• Fire hydrants (band): 2 × 12/côté</p>
+            <p>• Pigeon pose + 90/90 stretch: 2 × 45 sec/côté</p>
+            <p>• Hip CARs (circles): 2 × 8 reps/direction</p>
+           </div>
+          </div>
+          <div class="border-l-2 border-green-500 pl-3">
+           <p class="font-semibold text-green-300">BLOC 4: Dos + Posture (5 min)</p>
+           <div class="space-y-1 text-xs text-gray-300 mt-1">
+            <p>• Band pulls (Y-T-W): 2 × 10 reps chacun</p>
+            <p>• Cat/Cow stretches: 2 × 10 reps</p>
+            <p>• Foam rolling mid-back: 2 min</p>
+           </div>
+          </div>
+          <div class="border-l-2 border-blue-500 pl-3">
+           <p class="font-semibold text-blue-300">BLOC 5: Respiration (3 min)</p>
+           <div class="space-y-1 text-xs text-gray-300 mt-1">
+            <p>• Diaphragmatique en position allongée: 1 min</p>
+            <p>• Box breathing (4-4-4-4): 2 min</p>
+            <p>• Récup progressive</p>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-purple-300 mb-3">🧘 SORTIE (0–5 min)</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• Repos allongé 2–3 min</li>
+          <li>• Hydratation minérale (électrolytes)</li>
+          <li>• Pas d'effort avant le samedi</li>
+         </ul>
+        </div>
+        <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-purple-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ <strong>LENTEUR = succès:</strong> Pas d'accélération, du contrôle</li>
+          <li>✅ <strong>Respiration consciente</strong> à chaque exercice</li>
+          <li>✅ <strong>Pas de douleur,</strong> juste étirement/relâchement</li>
+          <li>✅ <strong>Tu dois ressortir "relâché",</strong> pas fatigué</li>
+          <li>����� <strong>Cet entraînement sauve tes articulations</strong> pour 7–8 semaines</li>
+         </ul>
+        </div>
+       </div>
+      </div>
+     </div><!-- Samedi Tab -->
+     <div id="panel-samedi" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-yellow-400 mb-4">⚫ SAMEDI — SORTIE AÉROBIE STRUCTURÉE</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-yellow-400">
+          5/10
+         </div>
+         <div class="text-xs text-yellow-300">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-yellow-400">
+          50–60 min
+         </div>
+         <div class="text-xs text-yellow-300">
+          Dur��e estimée
+         </div>
+        </div>
+        <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-yellow-400">
+          FACILE
+         </div>
+         <div class="text-xs text-yellow-300">
+          Fondamentale
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-4">
+         <p class="text-sm text-yellow-300"><strong>💡 OBJECTIF:</strong> Aérobie basse, endurance fondamentale, relâchement</p>
+         <p class="text-xs text-gray-400 mt-2">C'est la base qui te permet d'encaisser la suite. Tu dois ressortir plus frais qu'en entrant.</p>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-yellow-300 mb-3">📋 FORMAT: "SORTIE LONGUE"</h3>
+         <div class="space-y-3">
+          <div class="border-l-2 border-yellow-500 pl-3">
+           <p class="font-semibold text-yellow-300">Échauffement: 5–7 min</p>
+           <p class="text-xs text-gray-300 mt-1">Jogging très progressif, 5:30 → 5:00/km</p>
+          </div>
+          <div class="border-l-2 border-orange-500 pl-3">
+           <p class="font-semibold text-orange-300">Bloc Principal: 45–50 min continu</p>
+           <p class="text-xs text-gray-300 mt-1">Allure: <strong>4'50–5'10/km</strong> (très facile)</p>
+           <p class="text-xs text-gray-400 mt-1">⏱️ Contrôle: Parle facilement à quelqu'un, c'est le bon rythme</p>
+           <p class="text-xs text-gray-400 mt-1">Incorporer lignes droites (50–80 m) toutes les 10–15 min</p>
+          </div>
+          <div class="border-l-2 border-green-500 pl-3">
+           <p class="font-semibold text-green-300">Retour au calme: 5 min</p>
+           <p class="text-xs text-gray-300 mt-1">Décélération progressive jusqu'à marche</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-yellow-300 mb-3">🎯 STRUCTURE INTERNE</h3>
+         <div class="space-y-2 text-sm text-gray-300">
+          <p><strong>Minutes 0–10:</strong> Progressive warm-up (5:30 → 5:00)</p>
+          <p><strong>Minutes 10–25:</strong> Bloc 1 steady (5:00/km)</p>
+          <p><strong>Minutes 25–40:</strong> Bloc 2 steady + 1–2 lignes droites</p>
+          <p><strong>Minutes 40–50:</strong> Bloc 3 (même allure, focus relâchement)</p>
+          <p><strong>Minutes 50–55:</strong> Décélération progressive</p>
+          <p><strong>Total: ~50–55 min</strong></p>
+         </div>
+        </div>
+        <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-yellow-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ <strong>PAS d'intervalles ni d'accélérations</strong> (sauf lignes droites technique)</li>
+          <li>✅ <strong>Rythme régulier:</strong> Mieux 5:05 steady que 4:50–5:30 variable</li>
+          <li>✅ <strong>Sensation:</strong> Tu dois pouvoir faire 20 km facilement après</li>
+          <li>✅ <strong>Lignes droites:</strong> 50–80 m @ 4:45/km toutes les 10–15 min (technique, pas effort)</li>
+          <li>✅ <strong>Focus relâchement musculaire,</strong> pas "finir en vie"</li>
+          <li>✅ <strong>Fin de séance:</strong> Tu dois ressortir frais, prêt pour le mental</li>
+         </ul>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-gray-300 mb-3">📊 PROGRESSIONS PAR SEMAINE</h3>
+         <div class="space-y-2 text-sm text-gray-300">
+          <p><strong>Sem 1–2:</strong> 45 min @ 5:05–5:15/km | Découverte allure</p>
+          <p><strong>Sem 3–4:</strong> 50 min @ 5:00–5:10/km | Stabilité</p>
+          <p><strong>Sem 5–6:</strong> 55 min @ 4:50–5:00/km | Augmentation progressive</p>
+          <p><strong>Sem 7–8:</strong> 30–35 min @ 5:00+/km | Taper complet</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Dimanche Tab -->
+     <div id="panel-dimanche" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-gray-300 mb-4">⚪ DIMANCHE — RÉCUPÉRATION ACTIVE / OFF</h2>
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-gray-600/20 border border-gray-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-gray-300">
+          2/10
+         </div>
+         <div class="text-xs text-gray-400">
+          RPE cible
+         </div>
+        </div>
+        <div class="bg-gray-600/20 border border-gray-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-gray-300">
+          30–50 min
+         </div>
+         <div class="text-xs text-gray-400">
+          Durée (optionnel)
+         </div>
+        </div>
+        <div class="bg-gray-600/20 border border-gray-500/30 rounded-lg p-4 text-center">
+         <div class="font-oswald text-lg font-bold text-gray-300">
+          REPOS
+         </div>
+         <div class="text-xs text-gray-400">
+          Récupération max
+         </div>
+        </div>
+       </div>
+       <div class="space-y-4">
+        <div class="bg-gray-500/10 border border-gray-500/30 rounded-lg p-4 mb-4">
+         <p class="text-sm text-gray-300"><strong>💡 OPTION A: COMPLÈTEMENT OFF</strong></p>
+         <p class="text-xs text-gray-400 mt-2">Zero entraînement. Repos mental + physique complet. Meilleur pour la récupération nerveuse.</p>
+        </div>
+        <div class="bg-gray-500/10 border border-gray-500/30 rounded-lg p-4">
+         <p class="text-sm text-gray-300"><strong>💡 OPTION B: ACTIF TRÈS LÉGER</strong></p>
+         <p class="text-xs text-gray-400 mt-2">Si tu pr��fères bouger. Maximum 30–50 min.</p>
+         <div class="space-y-3 mt-3">
+          <div class="border-l-2 border-blue-500 pl-3">
+           <p class="font-semibold text-blue-300">Choix 1: Yoga/Pilates (40 min)</p>
+           <p class="text-xs text-gray-300 mt-1">Yoga yin ou pilates fondamental. Focus mobilité + respiration.</p>
+          </div>
+          <div class="border-l-2 border-green-500 pl-3">
+           <p class="font-semibold text-green-300">Choix 2: Marche + Respiration (30–40 min)</p>
+           <p class="text-xs text-gray-300 mt-1">Marche facile nature (4:30–5:00/km max). Méditation en mouvement.</p>
+          </div>
+          <div class="border-l-2 border-purple-500 pl-3">
+           <p class="font-semibold text-purple-300">Choix 3: Etirements complets (30 min)</p>
+           <p class="text-xs text-gray-300 mt-1">Stretching statique profond, mollets, hanches, dos.</p>
+          </div>
+          <div class="border-l-2 border-yellow-500 pl-3">
+           <p class="font-semibold text-yellow-300">Choix 4: Combo léger (50 min total)</p>
+           <p class="text-xs text-gray-300 mt-1">Marche 20 min + Yoga 20 min + étirements 10 min</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-gray-800/50 rounded-lg p-4">
+         <h3 class="font-semibold text-gray-300 mb-3">�� PRIORITÉS DIMANCHE</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>• <strong>Sommeil:</strong> 8–9 h (non-négociable)</li>
+          <li>• <strong>Nutrition:</strong> Normales, pas de restriction</li>
+          <li>• <strong>Hydratation:</strong> 2–3 L (+ électrolytes si sueurs la semaine)</li>
+          <li>• <strong>Mental:</strong> Repos psychologique = récupération 50%</li>
+          <li>• <strong>Mobilité:</strong> Si actif léger, 10–15 min étirements</li>
+         </ul>
+        </div>
+        <div class="bg-gray-500/10 border border-gray-500/30 rounded-lg p-4">
+         <h3 class="font-semibold text-gray-300 mb-2">🎯 CLÉS DU SUCCÈS</h3>
+         <ul class="space-y-1 text-sm text-gray-300">
+          <li>✅ <strong>Ne force PAS l'entraînement si tu es fatigué</strong></li>
+          <li>✅ <strong>OFF complet &gt; repos actif fatigant</strong></li>
+          <li>✅ <strong>Écoute-toi:</strong> Si tu veux bouger, très léger. Si pas envie, repos.</li>
+          <li>✅ <strong>Dimanche = préparation pour la semaine suivante</strong></li>
+          <li>✅ <strong>Ressenti lundi matin doit être "frais"</strong></li>
+         </ul>
+        </div>
+       </div>
+      </div>
+     </div><!-- Wellness Tab -->
+     <div id="panel-wellness" class="tab-panel hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-green-400 mb-2">💚 QUESTIONNAIRE WELLNESS QUOTIDIEN</h2>
+       <p class="text-xs text-gray-400 mb-6">Réponds à ces 8 questions chaque jour pour un suivi précis de ta récupération</p><!-- Day Selection -->
+       <div class="flex gap-2 overflow-x-auto pb-4 mb-6"><button onclick="selectWellnessDay('lundi')" id="wellness-day-lundi" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-red-600/30 border border-red-500/50 text-red-300 whitespace-nowrap flex-shrink-0">Lundi</button> <button onclick="selectWellnessDay('mardi')" id="wellness-day-mardi" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-800 border border-gray-700 text-gray-300 whitespace-nowrap flex-shrink-0">Mardi</button> <button onclick="selectWellnessDay('mercredi')" id="wellness-day-mercredi" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-800 border border-gray-700 text-gray-300 whitespace-nowrap flex-shrink-0">Mercredi</button> <button onclick="selectWellnessDay('jeudi')" id="wellness-day-jeudi" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-800 border border-gray-700 text-gray-300 whitespace-nowrap flex-shrink-0">Jeudi</button> <button onclick="selectWellnessDay('vendredi')" id="wellness-day-vendredi" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-800 border border-gray-700 text-gray-300 whitespace-nowrap flex-shrink-0">Vendredi</button> <button onclick="selectWellnessDay('samedi')" id="wellness-day-samedi" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-800 border border-gray-700 text-gray-300 whitespace-nowrap flex-shrink-0">Samedi</button> <button onclick="selectWellnessDay('dimanche')" id="wellness-day-dimanche" class="wellness-day-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-800 border border-gray-700 text-gray-300 whitespace-nowrap flex-shrink-0">Dimanche</button>
+       </div><!-- Daily Questionnaire -->
+       <div id="wellness-form" class="space-y-5 mb-8"><!-- Q1: Sleep Quality -->
+        <div class="glass-card rounded-xl p-5 border border-blue-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-blue-300">��� Qualité du sommeil</label> <span id="sleep-score" class="text-lg font-bold text-blue-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-sleep" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('sleep')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Terrible</span> <span>Excellent</span>
+         </div>
+         <div id="sleep-wellness-feedback" class="text-xs text-blue-300 mt-3 p-2 bg-blue-500/10 rounded"></div>
+        </div><!-- Q2: HRV -->
+        <div class="glass-card rounded-xl p-5 border border-purple-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-purple-300">💓 Variabilité cardiaque (HRV)</label> <span id="hrv-score" class="text-lg font-bold text-purple-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-hrv" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('hrv')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Très faible</span> <span>Excellente</span>
+         </div>
+         <div id="hrv-wellness-feedback" class="text-xs text-purple-300 mt-3 p-2 bg-purple-500/10 rounded"></div>
+        </div><!-- Q3: Fatigue -->
+        <div class="glass-card rounded-xl p-5 border border-orange-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-orange-300">⚡ Fatigue perçue</label> <span id="fatigue-score" class="text-lg font-bold text-orange-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-fatigue" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('fatigue')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Très fatigué</span> <span>Frais</span>
+         </div>
+         <div id="fatigue-wellness-feedback" class="text-xs text-orange-300 mt-3 p-2 bg-orange-500/10 rounded"></div>
+        </div><!-- Q4: Soreness -->
+        <div class="glass-card rounded-xl p-5 border border-red-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-red-300">🤕 Courbatures (DOMS)</label> <span id="soreness-score" class="text-lg font-bold text-red-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-soreness" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('soreness')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Extrêmes</span> <span>Aucune</span>
+         </div>
+         <div id="soreness-wellness-feedback" class="text-xs text-red-300 mt-3 p-2 bg-red-500/10 rounded"></div>
+        </div><!-- Q5: Training Motivation -->
+        <div class="glass-card rounded-xl p-5 border border-green-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-green-300">���� Motivation d'entraînement</label> <span id="motivation-score" class="text-lg font-bold text-green-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-motivation" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('motivation')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Aucune envie</span> <span>Super motivé</span>
+         </div>
+         <div id="motivation-wellness-feedback" class="text-xs text-green-300 mt-3 p-2 bg-green-500/10 rounded"></div>
+        </div><!-- Q6: Digestion -->
+        <div class="glass-card rounded-xl p-5 border border-yellow-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-yellow-300">🍽️ Qualité digestion</label> <span id="digestion-score" class="text-lg font-bold text-yellow-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-digestion" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('digestion')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Mauvaise</span> <span>Parfaite</span>
+         </div>
+         <div id="digestion-wellness-feedback" class="text-xs text-yellow-300 mt-3 p-2 bg-yellow-500/10 rounded"></div>
+        </div><!-- Q7: Mood -->
+        <div class="glass-card rounded-xl p-5 border border-pink-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-pink-300">😊 Humeur générale</label> <span id="mood-score" class="text-lg font-bold text-pink-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-mood" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('mood')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Déprimé</span> <span>Excellent</span>
+         </div>
+         <div id="mood-wellness-feedback" class="text-xs text-pink-300 mt-3 p-2 bg-pink-500/10 rounded"></div>
+        </div><!-- Q8: Stress -->
+        <div class="glass-card rounded-xl p-5 border border-cyan-500/30">
+         <div class="flex items-center justify-between mb-3"><label class="font-semibold text-cyan-300">🧠 Niveau de stress</label> <span id="stress-score" class="text-lg font-bold text-cyan-400">5</span>
+         </div><input type="range" min="1" max="10" value="5" id="wellness-stress" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" onchange="updateWellnessScore('stress')">
+         <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Très stressé</span> <span>Zen</span>
+         </div>
+         <div id="stress-wellness-feedback" class="text-xs text-cyan-300 mt-3 p-2 bg-cyan-500/10 rounded"></div>
+        </div><!-- Save Button --> <button onclick="saveWellnessDay()" class="w-full px-6 py-3 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 rounded-lg text-white font-oswald font-bold transition-all"> ✅ Enregistrer le jour </button>
+       </div><!-- Daily Score Summary -->
+       <div id="daily-score-summary" class="glass-card rounded-xl p-5 bg-green-500/10 border border-green-500/30 hidden">
+        <h3 class="font-semibold text-green-300 mb-4">📊 Score santé du jour: <span id="daily-health-score" class="text-2xl font-bold text-green-400">0</span>/10</h3>
+        <div id="daily-radar" class="space-y-2 text-xs text-gray-300"></div>
+       </div><!-- Weekly Summary -->
+       <div class="glass-card rounded-xl p-5 bg-blue-500/10 border border-blue-500/30">
+        <h3 class="font-semibold text-blue-300 mb-4">📈 RÉSUMÉ HEBDOMADAIRE</h3>
+        <div id="weekly-summary" class="space-y-3">
+         <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-gray-800/50 rounded-lg">
+           <p class="text-xs text-gray-400">Sommeil moyen</p>
+           <p id="avg-sleep" class="text-lg font-bold text-blue-400">—</p>
+          </div>
+          <div class="p-3 bg-gray-800/50 rounded-lg">
+           <p class="text-xs text-gray-400">Fatigue moyenne</p>
+           <p id="avg-fatigue" class="text-lg font-bold text-orange-400">—</p>
+          </div>
+          <div class="p-3 bg-gray-800/50 rounded-lg">
+           <p class="text-xs text-gray-400">Motivation moyenne</p>
+           <p id="avg-motivation" class="text-lg font-bold text-green-400">—</p>
+          </div>
+          <div class="p-3 bg-gray-800/50 rounded-lg">
+           <p class="text-xs text-gray-400">HRV moyen</p>
+           <p id="avg-hrv" class="text-lg font-bold text-purple-400">—</p>
+          </div>
+         </div>
+        </div>
+       </div><!-- Nutrition Guide (Kept from previous) -->
+       <div class="glass-card rounded-xl p-4 bg-yellow-500/10 border border-yellow-500/30 mt-6">
+        <h3 class="font-semibold text-yellow-300 mb-4">🍽️ NUTRITION QUOTIDIENNE</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+         <div>
+          <p class="text-sm font-semibold text-yellow-300 mb-2">Jours modérés (Lun/Mer/Ven):</p>
+          <ul class="text-xs text-gray-300 space-y-1">
+           <li>• Protéine: 1.6–1.8 g/kg</li>
+           <li>�� Carbs: 4–5 g/kg</li>
+           <li>• Gras: 0.8–1 g/kg</li>
+           <li>• Hydratation: 2.5–3 L</li>
+          </ul>
+         </div>
+         <div>
+          <p class="text-sm font-semibold text-yellow-300 mb-2">Jours intenses (Mar/Jeu):</p>
+          <ul class="text-xs text-gray-300 space-y-1">
+           <li>• Protéine: 1.8–2.0 g/kg</li>
+           <li>�� Carbs: 5–7 g/kg</li>
+           <li>• Gras: 0.8–1 g/kg</li>
+           <li>• Hydratation: 3–4 L + électrolytes</li>
+          </ul>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Pace Calculator Tab -->
+     <div id="panel-pace-calc" class="tab-panel hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 animate-slide-in">
+       <h2 class="font-oswald text-2xl font-bold text-orange-400 mb-2">🏃 CALCULATEUR D'ALLURES CIBLES</h2>
+       <p class="text-xs text-gray-400 mb-6">Calcule ta VMA et tes zones d'entraînement précises</p><!-- Step 1: VMA Calculation -->
+       <div class="glass-card rounded-xl p-5 border border-blue-500/30 mb-6">
+        <h3 class="font-oswald font-bold text-blue-300 mb-4 text-lg">ÉTAPE 1���⃣ — Calcule ta VMA</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"><!-- 5K Method -->
+         <div class="p-4 bg-gray-800/50 rounded-lg">
+          <p class="text-xs text-gray-400 mb-2">Meilleur temps sur 5 km</p><input type="text" id="time-5k" placeholder="19:30" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 text-sm mb-2" onkeyup="autoCalcVMA()"> <button onclick="calcVMAFrom5K()" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-lg"> Calculer VMA </button>
+         </div><!-- 10K Method -->
+         <div class="p-4 bg-gray-800/50 rounded-lg">
+          <p class="text-xs text-gray-400 mb-2">Meilleur temps sur 10 km</p><input type="text" id="time-10k" placeholder="41:00" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 text-sm mb-2" onkeyup="autoCalcVMA()"> <button onclick="calcVMAFrom10K()" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-lg"> Calculer VMA </button>
+         </div><!-- Demi-marathon Method -->
+         <div class="p-4 bg-gray-800/50 rounded-lg">
+          <p class="text-xs text-gray-400 mb-2">Meilleur temps semi-marathon</p><input type="text" id="time-21k" placeholder="1:28:30" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 text-sm mb-2" onkeyup="autoCalcVMA()"> <button onclick="calcVMAFrom21K()" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-lg"> Calculer VMA </button>
+         </div>
+        </div><!-- VMA Result -->
+        <div id="vma-result-display" class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg hidden">
+         <div class="text-center">
+          <p class="text-xs text-gray-400 mb-1">Ta VMA calculée</p>
+          <p id="vma-value-display" class="text-4xl font-oswald font-bold text-blue-400 mb-2">—</p>
+          <p class="text-xs text-blue-300">Utilise cette valeur ci-dessous ↓</p>
+         </div>
+        </div>
+       </div><!-- Step 2: Zone Distribution -->
+       <div class="glass-card rounded-xl p-5 border border-purple-500/30 mb-6">
+        <h3 class="font-oswald font-bold text-purple-300 mb-4 text-lg">ÉTAPE 2️⃣ — Tes Zones d'Entraînement</h3>
+        <div class="mb-4"><label class="text-xs text-gray-400 mb-2 block">Ta VMA (km/h)</label> <input type="number" id="vma-input-main" placeholder="16.5" step="0.1" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 text-sm" onchange="calcAllZones()" oninput="calcAllZones()">
+        </div><button onclick="calcAllZones()" class="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-700 hover:to-purple-600 text-white font-oswald font-bold rounded-lg mb-4"> CALCULER MES ZONES ��� </button> <!-- Zones Display -->
+        <div id="zones-display" class="space-y-3 hidden"><!-- Zone 1: Aérobie basse -->
+         <div class="p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-semibold text-green-300">🐢 Aérobie Basse (Récupération)</h4>
+            <p class="text-xs text-green-400 mt-1">65–75% VMA | Samedi</p>
+           </div>
+           <div class="text-right">
+            <p class="text-lg font-bold text-green-400" id="easy-pace-display">—</p>
+            <p class="text-xs text-green-300">/km</p>
+           </div>
+          </div>
+          <p class="text-xs text-gray-300">Tu dois pouvoir parler sans essoufflement • Relâchement musculaire</p>
+         </div><!-- Zone 2: Aérobie Haute -->
+         <div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-semibold text-blue-300">🏃 Aérobie Haute (Confort)</h4>
+            <p class="text-xs text-blue-400 mt-1">75–85% VMA | Jeudi (moteur)</p>
+           </div>
+           <div class="text-right">
+            <p class="text-lg font-bold text-blue-400" id="easy-upper-pace-display">—</p>
+            <p class="text-xs text-blue-300">/km</p>
+           </div>
+          </div>
+          <p class="text-xs text-gray-300">Facile mais avec de la structure • Pas d'accélération</p>
+         </div><!-- Zone 3: Seuil (Lactique) -->
+         <div class="p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-semibold text-orange-300">⚡ Seuil / Tempo Run</h4>
+            <p class="text-xs text-orange-400 mt-1">85–92% VMA | Mardi (qualité)</p>
+           </div>
+           <div class="text-right">
+            <p class="text-lg font-bold text-orange-400" id="threshold-pace-display">—</p>
+            <p class="text-xs text-orange-300">/km</p>
+           </div>
+          </div>
+          <p class="text-xs text-gray-300">Effort soutenu, respiration maîtrisée • 4–6 × 1 km</p>
+         </div><!-- Zone 4: VO2 Max -->
+         <div class="p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-semibold text-red-300">🔥 VO₂ Max / Intervalles</h4>
+            <p class="text-xs text-red-400 mt-1">95–100% VMA | Intégrés Jeudi</p>
+           </div>
+           <div class="text-right">
+            <p class="text-lg font-bold text-red-400" id="vo2max-pace-display">—</p>
+            <p class="text-xs text-red-300">/km</p>
+           </div>
+          </div>
+          <p class="text-xs text-gray-300">Très dur, quasi-maximal • 3–4 �� 400m ou 2 × 2km</p>
+         </div><!-- Zone 5: Sprint -->
+         <div class="p-4 bg-pink-500/10 border border-pink-500/30 rounded-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-semibold text-pink-300">⚡⚡ Sprint Maximal</h4>
+            <p class="text-xs text-pink-400 mt-1">100%+ VMA | Éducatifs</p>
+           </div>
+           <div class="text-right">
+            <p class="text-lg font-bold text-pink-400" id="sprint-pace-display">—</p>
+            <p class="text-xs text-pink-300">/km</p>
+           </div>
+          </div>
+          <p class="text-xs text-gray-300">Vitesse maximale, récupération complète entre efforts</p>
+         </div>
+        </div>
+       </div><!-- Step 3: HYROX-Specific Paces -->
+       <div class="glass-card rounded-xl p-5 border border-red-500/30 mb-6">
+        <h3 class="font-oswald font-bold text-red-300 mb-4 text-lg">ÉTAPE 3️⃣ — Allures Cibles HYROX (1h05)</h3>
+        <div id="hyrox-paces-display" class="space-y-3 hidden">
+         <div class="p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+          <div class="flex items-center justify-between">
+           <div>
+            <h4 class="font-semibold text-orange-300">🎯 Allure HYROX Cible</h4>
+            <p class="text-xs text-gray-300 mt-1">Maintien sur 8.8 km</p>
+           </div>
+           <div class="text-right">
+            <p class="text-2xl font-oswald font-bold text-orange-400" id="hyrox-pace">—</p>
+            <p class="text-xs text-orange-300">/km</p>
+           </div>
+          </div>
+          <p class="text-xs text-orange-400 mt-2">= 4'35/km pour passer sous 1h05 (+ marches/obstacles)</p>
+         </div>
+         <div class="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+          <div class="flex items-center justify-between">
+           <div>
+            <h4 class="font-semibold text-yellow-300">📊 Décomposition du Temps</h4>
+            <p class="text-xs text-gray-300 mt-1">Estimation réaliste</p>
+           </div>
+          </div>
+          <div class="space-y-2 mt-3 text-xs text-gray-300">
+           <p>• 8 obstacles × 45 sec = <span class="text-yellow-300 font-semibold">6 min</span></p>
+           <p>• Transitions/ralentis = <span class="text-yellow-300 font-semibold">2–3 min</span></p>
+           <p>• Temps course pure = <span class="text-yellow-300 font-semibold">56–57 min</span></p>
+           <p class="mt-2 font-semibold text-yellow-400">→ Donc vise 4'35–4'45/km en course</p>
+          </div>
+         </div>
+        </div>
+       </div><!-- Reference Table -->
+       <div class="glass-card rounded-xl p-5 bg-gray-700/30 border border-gray-600/30">
+        <h3 class="font-oswald font-bold text-gray-300 mb-4">���� TABLEAU DE RÉFÉRENCE RAPIDE</h3>
+        <div class="overflow-x-auto">
+         <table class="w-full text-xs text-gray-300">
+          <thead class="text-gray-400 border-b border-gray-600">
+           <tr>
+            <th class="text-left py-2 px-2">VMA (km/h)</th>
+            <th class="text-left py-2 px-2">5K (/km)</th>
+            <th class="text-left py-2 px-2">Aérobie Basse (/km)</th>
+            <th class="text-left py-2 px-2">Seuil (/km)</th>
+            <th class="text-left py-2 px-2">VO₂ Max (/km)</th>
+           </tr>
+          </thead>
+          <tbody>
+           <tr class="border-t border-gray-700 hover:bg-gray-800/30">
+            <td class="py-2 px-2 font-semibold text-blue-300">14.3</td>
+            <td class="py-2 px-2">4'12</td>
+            <td class="py-2 px-2">5'32</td>
+            <td class="py-2 px-2">4'36</td>
+            <td class="py-2 px-2">4'12</td>
+           </tr>
+           <tr class="border-t border-gray-700 hover:bg-gray-800/30">
+            <td class="py-2 px-2 font-semibold text-blue-300">14.8</td>
+            <td class="py-2 px-2">4'03</td>
+            <td class="py-2 px-2">5'24</td>
+            <td class="py-2 px-2">4'27</td>
+            <td class="py-2 px-2">4'03</td>
+           </tr>
+           <tr class="border-t border-gray-700 hover:bg-gray-800/30">
+            <td class="py-2 px-2 font-semibold text-blue-300">15.4</td>
+            <td class="py-2 px-2">3'54</td>
+            <td class="py-2 px-2">5'13</td>
+            <td class="py-2 px-2">4'15</td>
+            <td class="py-2 px-2">3'54</td>
+           </tr>
+           <tr class="border-t border-gray-700 hover:bg-gray-800/30">
+            <td class="py-2 px-2 font-semibold text-blue-300">16.0</td>
+            <td class="py-2 px-2">3'45</td>
+            <td class="py-2 px-2">5'00</td>
+            <td class="py-2 px-2">4'05</td>
+            <td class="py-2 px-2">3'45</td>
+           </tr>
+           <tr class="border-t border-gray-700 hover:bg-gray-800/30">
+            <td class="py-2 px-2 font-semibold text-blue-300">16.5</td>
+            <td class="py-2 px-2">3'38</td>
+            <td class="py-2 px-2">4'50</td>
+            <td class="py-2 px-2">3'55</td>
+            <td class="py-2 px-2">3'38</td>
+           </tr>
+           <tr class="border-t border-gray-700 hover:bg-gray-800/30">
+            <td class="py-2 px-2 font-semibold text-blue-300">17.0</td>
+            <td class="py-2 px-2">3'31</td>
+            <td class="py-2 px-2">4'42</td>
+            <td class="py-2 px-2">3'47</td>
+            <td class="py-2 px-2">3'31</td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </div><!-- Tips -->
+       <div class="glass-card rounded-xl p-5 bg-blue-500/10 border border-blue-500/30">
+        <h3 class="font-oswald font-bold text-blue-300 mb-4">💡 CONSEILS D'UTILISATION</h3>
+        <ul class="space-y-2 text-xs text-gray-300">
+         <li>✅ <strong>Réalise un test 5K</strong> pour la VMA la plus fiable (ou 10K)</li>
+         <li>✅ <strong>Vérifie ta fréquence cardiaque</strong> pour affiner tes zones (FCM = VMA × 3.86)</li>
+         <li>✅ <strong>Aérobie basse TOUJOURS</strong> = tu dois parler facilement</li>
+         <li>✅ <strong>Seuil = inconfortable mais maîtrisé</strong> (respiration contrôlée)</li>
+         <li>✅ <strong>Mets à jour ta VMA tous les 4–6 semaines</strong> pour suivre ta progression</li>
+         <li>✅ <strong>HYROX = 85–90% de ta capacité maximale</strong> (obstacles + fatigue musculaire)</li>
+        </ul>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-4 left-4 right-4 flex flex-col gap-2 pointer-events-none z-50"></div>
+  </div>
+  <script>
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      
+      const selectedPanel = document.getElementById(`panel-${tabName}`);
+      if (selectedPanel) {
+        selectedPanel.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('bg-gray-800');
+      });
+      
+      const selectedTab = document.getElementById(`tab-${tabName}`);
+      if (selectedTab) {
+        selectedTab.classList.add('tab-active');
+        selectedTab.classList.remove('bg-gray-800');
+      }
+
+      // Smooth scroll to top
+      document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateCountdown() {
+      const targetDate = new Date('2025-03-19T00:00:00');
+      const now = new Date();
+      const diff = targetDate - now;
+      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+      const countdownText = document.getElementById('countdown-text');
+      if (countdownText) {
+        countdownText.textContent = days > 0 ? `J-${days}` : 'JOUR J!';
+      }
+    }
+
+    // Initialize
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+
+    // Current selected wellness day
+    let currentWellnessDay = 'lundi';
+    let wellnessData = {
+      lundi: {}, mardi: {}, mercredi: {}, jeudi: {}, vendredi: {}, samedi: {}, dimanche: {}
+    };
+
+    function selectWellnessDay(day) {
+      currentWellnessDay = day;
+      
+      // Update button styles
+      document.querySelectorAll('.wellness-day-btn').forEach(btn => {
+        btn.classList.remove('bg-red-600/30', 'border-red-500/50', 'text-red-300');
+        btn.classList.add('bg-gray-800', 'border-gray-700', 'text-gray-300');
+      });
+      
+      const selectedBtn = document.getElementById(`wellness-day-${day}`);
+      selectedBtn.classList.remove('bg-gray-800', 'border-gray-700', 'text-gray-300');
+      selectedBtn.classList.add('bg-red-600/30', 'border-red-500/50', 'text-red-300');
+
+      // Load data if exists
+      if (wellnessData[day].sleep) {
+        document.getElementById('wellness-sleep').value = wellnessData[day].sleep;
+        document.getElementById('sleep-score').textContent = wellnessData[day].sleep;
+        updateWellnessScore('sleep');
+      } else {
+        document.getElementById('wellness-sleep').value = 5;
+        document.getElementById('sleep-score').textContent = 5;
+      }
+
+      if (wellnessData[day].hrv) {
+        document.getElementById('wellness-hrv').value = wellnessData[day].hrv;
+        document.getElementById('hrv-score').textContent = wellnessData[day].hrv;
+        updateWellnessScore('hrv');
+      } else {
+        document.getElementById('wellness-hrv').value = 5;
+        document.getElementById('hrv-score').textContent = 5;
+      }
+
+      if (wellnessData[day].fatigue) {
+        document.getElementById('wellness-fatigue').value = wellnessData[day].fatigue;
+        document.getElementById('fatigue-score').textContent = wellnessData[day].fatigue;
+        updateWellnessScore('fatigue');
+      } else {
+        document.getElementById('wellness-fatigue').value = 5;
+        document.getElementById('fatigue-score').textContent = 5;
+      }
+
+      if (wellnessData[day].soreness) {
+        document.getElementById('wellness-soreness').value = wellnessData[day].soreness;
+        document.getElementById('soreness-score').textContent = wellnessData[day].soreness;
+        updateWellnessScore('soreness');
+      } else {
+        document.getElementById('wellness-soreness').value = 5;
+        document.getElementById('soreness-score').textContent = 5;
+      }
+
+      if (wellnessData[day].motivation) {
+        document.getElementById('wellness-motivation').value = wellnessData[day].motivation;
+        document.getElementById('motivation-score').textContent = wellnessData[day].motivation;
+        updateWellnessScore('motivation');
+      } else {
+        document.getElementById('wellness-motivation').value = 5;
+        document.getElementById('motivation-score').textContent = 5;
+      }
+
+      if (wellnessData[day].digestion) {
+        document.getElementById('wellness-digestion').value = wellnessData[day].digestion;
+        document.getElementById('digestion-score').textContent = wellnessData[day].digestion;
+        updateWellnessScore('digestion');
+      } else {
+        document.getElementById('wellness-digestion').value = 5;
+        document.getElementById('digestion-score').textContent = 5;
+      }
+
+      if (wellnessData[day].mood) {
+        document.getElementById('wellness-mood').value = wellnessData[day].mood;
+        document.getElementById('mood-score').textContent = wellnessData[day].mood;
+        updateWellnessScore('mood');
+      } else {
+        document.getElementById('wellness-mood').value = 5;
+        document.getElementById('mood-score').textContent = 5;
+      }
+
+      if (wellnessData[day].stress) {
+        document.getElementById('wellness-stress').value = wellnessData[day].stress;
+        document.getElementById('stress-score').textContent = wellnessData[day].stress;
+        updateWellnessScore('stress');
+      } else {
+        document.getElementById('wellness-stress').value = 5;
+        document.getElementById('stress-score').textContent = 5;
+      }
+    }
+
+    function updateWellnessScore(metric) {
+      const value = parseInt(document.getElementById(`wellness-${metric}`).value);
+      document.getElementById(`${metric}-score`).textContent = value;
+
+      let feedback = '';
+      let feedbackElement = document.getElementById(`${metric}-wellness-feedback`);
+
+      switch(metric) {
+        case 'sleep':
+          if (value >= 8) {
+            feedback = '🟢 Excellent! Récupération optimale';
+          } else if (value >= 7) {
+            feedback = '🟡 Bon, mais vise les 8h';
+          } else if (value >= 5) {
+            feedback = '🟠 Acceptable, à améliorer';
+          } else {
+            feedback = '🔴 Critique! Priorité au sommeil';
+          }
+          break;
+
+        case 'hrv':
+          if (value >= 8) {
+            feedback = '🟢 Excellente variabilité! Tu peux y aller!';
+          } else if (value >= 6) {
+            feedback = '🟡 Bonne variabilité, reste attentif';
+          } else if (value >= 4) {
+            feedback = '🟠 Acceptable mais fatigue d��tectée';
+          } else {
+            feedback = '🔴 Faible HRV, envisage la récup active';
+          }
+          break;
+
+        case 'fatigue':
+          if (value >= 8) {
+            feedback = '🟢 Frais comme une rose! Donne-toi à fond.';
+          } else if (value >= 6) {
+            feedback = '🟡 Bon, entraînement normal possible';
+          } else if (value >= 4) {
+            feedback = '🟠 Fatigué, réduis l\'intensité de 10%';
+          } else {
+            feedback = '🔴 TR��S fatigué! Envisage repos actif';
+          }
+          break;
+
+        case 'soreness':
+          if (value >= 8) {
+            feedback = '🟢 Aucune courbature, parfait!';
+          } else if (value >= 6) {
+            feedback = '🟡 Légères courbatures, c\'est normal';
+          } else if (value >= 4) {
+            feedback = '🟠 Courbatures modérées, étire bien';
+          } else {
+            feedback = '🔴 Très endolori, envisage du foam rolling';
+          }
+          break;
+
+        case 'motivation':
+          if (value >= 8) {
+            feedback = '🟢 Super motivé! Profite de cet élan!';
+          } else if (value >= 6) {
+            feedback = '🟡 Bon, tu vas faire ta séance';
+          } else if (value >= 4) {
+            feedback = '🟠 Motivation faible, force-toi un peu';
+          } else {
+            feedback = '🔴 Pas motivé, envisage repos ou léger';
+          }
+          break;
+
+        case 'digestion':
+          if (value >= 8) {
+            feedback = '🟢 Parfaite! Nutrition bien assimilée';
+          } else if (value >= 6) {
+            feedback = '🟡 Bonne, mais surveille portions';
+          } else if (value >= 4) {
+            feedback = '🟠 Digestion difficile, simplifie repas';
+          } else {
+            feedback = '🔴 Mauvaise digestion, allège nutrition';
+          }
+          break;
+
+        case 'mood':
+          if (value >= 8) {
+            feedback = '🟢 Excellent état mental! Continue!';
+          } else if (value >= 6) {
+            feedback = '🟡 Bon, ambiance positive';
+          } else if (value >= 4) {
+            feedback = '🟠 Humeur basse, cherche du positif';
+          } else {
+            feedback = '🔴 Déprimé, parle à quelqu\'un si besoin';
+          }
+          break;
+
+        case 'stress':
+          if (value >= 8) {
+            feedback = '🟢 Zen! Excellente gestion du stress';
+          } else if (value >= 6) {
+            feedback = '🟡 Peu de stress, continue';
+          } else if (value >= 4) {
+            feedback = '🟠 Stress modéré, respire profondément';
+          } else {
+            feedback = '🔴 Très stressé, médite ou parle';
+          }
+          break;
+      }
+
+      feedbackElement.textContent = feedback;
+    }
+
+    function saveWellnessDay() {
+      wellnessData[currentWellnessDay] = {
+        sleep: parseInt(document.getElementById('wellness-sleep').value),
+        hrv: parseInt(document.getElementById('wellness-hrv').value),
+        fatigue: parseInt(document.getElementById('wellness-fatigue').value),
+        soreness: parseInt(document.getElementById('wellness-soreness').value),
+        motivation: parseInt(document.getElementById('wellness-motivation').value),
+        digestion: parseInt(document.getElementById('wellness-digestion').value),
+        mood: parseInt(document.getElementById('wellness-mood').value),
+        stress: parseInt(document.getElementById('wellness-stress').value)
+      };
+
+      // Calculate daily health score
+      const scores = Object.values(wellnessData[currentWellnessDay]);
+      const dailyScore = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+
+      const summaryDiv = document.getElementById('daily-score-summary');
+      summaryDiv.classList.remove('hidden');
+      document.getElementById('daily-health-score').textContent = dailyScore;
+
+      // Update weekly averages
+      updateWeeklyAverages();
+
+      // Show confirmation
+      alert(`✅ ${currentWellnessDay.charAt(0).toUpperCase() + currentWellnessDay.slice(1)} enregistré! Score santé: ${dailyScore}/10`);
+    }
+
+    function updateWeeklyAverages() {
+      const days = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+      let sleepTotal = 0, fatigueTotal = 0, motivationTotal = 0, hrvTotal = 0, count = 0;
+
+      days.forEach(day => {
+        if (wellnessData[day].sleep) {
+          sleepTotal += wellnessData[day].sleep;
+          fatigueTotal += wellnessData[day].fatigue;
+          motivationTotal += wellnessData[day].motivation;
+          hrvTotal += wellnessData[day].hrv;
+          count++;
+        }
+      });
+
+      if (count > 0) {
+        document.getElementById('avg-sleep').textContent = (sleepTotal / count).toFixed(1);
+        document.getElementById('avg-fatigue').textContent = (fatigueTotal / count).toFixed(1);
+        document.getElementById('avg-motivation').textContent = (motivationTotal / count).toFixed(1);
+        document.getElementById('avg-hrv').textContent = (hrvTotal / count).toFixed(1);
+      }
+    }
+
+    // Initialize first day
+    selectWellnessDay('lundi');
+
+    // VMA CALCULATOR FUNCTIONS
+    function timeToSeconds(timeStr) {
+      if (!timeStr) return 0;
+      const parts = timeStr.split(':').map(Number);
+      if (parts.length === 2) {
+        return parts[0] * 60 + parts[1];
+      } else if (parts.length === 3) {
+        return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
+      return 0;
+    }
+
+    function secondsToMinutesSeconds(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.round(seconds % 60);
+      return `${mins}'${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function calcVMAFrom5K() {
+      const timeStr = document.getElementById('time-5k').value.trim();
+      if (!timeStr) {
+        alert('Veuillez entrer un temps');
+        return;
+      }
+      
+      const seconds = timeToSeconds(timeStr);
+      if (seconds === 0) {
+        alert('Format invalide. Utilisez MM:SS ou MM:SS ou H:MM:SS');
+        return;
+      }
+
+      const distance = 5;
+      const speedKmh = (distance / (seconds / 3600)).toFixed(2);
+      const vma = (speedKmh * 1.075).toFixed(2);
+
+      displayVMAResult(vma);
+      document.getElementById('vma-input-main').value = vma;
+    }
+
+    function calcVMAFrom10K() {
+      const timeStr = document.getElementById('time-10k').value.trim();
+      if (!timeStr) {
+        alert('Veuillez entrer un temps');
+        return;
+      }
+
+      const seconds = timeToSeconds(timeStr);
+      if (seconds === 0) {
+        alert('Format invalide. Utilisez MM:SS');
+        return;
+      }
+
+      const distance = 10;
+      const speedKmh = (distance / (seconds / 3600)).toFixed(2);
+      const vma = (speedKmh * 1.05).toFixed(2);
+
+      displayVMAResult(vma);
+      document.getElementById('vma-input-main').value = vma;
+    }
+
+    function calcVMAFrom21K() {
+      const timeStr = document.getElementById('time-21k').value.trim();
+      if (!timeStr) {
+        alert('Veuillez entrer un temps');
+        return;
+      }
+
+      const seconds = timeToSeconds(timeStr);
+      if (seconds === 0) {
+        alert('Format invalide. Utilisez H:MM:SS');
+        return;
+      }
+
+      const distance = 21.0975;
+      const speedKmh = (distance / (seconds / 3600)).toFixed(2);
+      const vma = (speedKmh * 1.025).toFixed(2);
+
+      displayVMAResult(vma);
+      document.getElementById('vma-input-main').value = vma;
+    }
+
+    function displayVMAResult(vma) {
+      const display = document.getElementById('vma-result-display');
+      const vmaDisplay = document.getElementById('vma-value-display');
+      
+      vmaDisplay.textContent = vma + ' km/h';
+      display.classList.remove('hidden');
+    }
+
+    function autoCalcVMA() {
+      // Auto calculate based on whichever field has been filled
+      // This can be enhanced for better UX
+    }
+
+    function calcAllZones() {
+      const vmaInput = document.getElementById('vma-input-main').value;
+      
+      if (!vmaInput || vmaInput <= 0) {
+        alert('Veuillez entrer une VMA valide (km/h)');
+        return;
+      }
+
+      const vma = parseFloat(vmaInput);
+
+      // Calculate paces for each zone
+      const easy = vma * 0.70; // 65-75% = 70 median
+      const easyUpper = vma * 0.80; // 75-85% = 80 median
+      const threshold = vma * 0.90; // 85-92% = 90 median
+      const vo2max = vma * 0.97; // 95-100% = 97 median
+      const sprint = vma * 1.05; // 100%+ = 105
+
+      // Convert km/h to min/km
+      const easyPace = secondsToMinutesSeconds((3600 / easy));
+      const easyUpperPace = secondsToMinutesSeconds((3600 / easyUpper));
+      const thresholdPace = secondsToMinutesSeconds((3600 / threshold));
+      const vo2maxPace = secondsToMinutesSeconds((3600 / vo2max));
+      const sprintPace = secondsToMinutesSeconds((3600 / sprint));
+
+      // Display results
+      document.getElementById('easy-pace-display').textContent = easyPace;
+      document.getElementById('easy-upper-pace-display').textContent = easyUpperPace;
+      document.getElementById('threshold-pace-display').textContent = thresholdPace;
+      document.getElementById('vo2max-pace-display').textContent = vo2maxPace;
+      document.getElementById('sprint-pace-display').textContent = sprintPace;
+
+      // Calculate HYROX pace
+      const hyroxPace = secondsToMinutesSeconds((3600 / (vma * 0.88))); // 88% for HYROX sustainability
+      document.getElementById('hyrox-pace').textContent = hyroxPace;
+
+      // Show zones and HYROX
+      document.getElementById('zones-display').classList.remove('hidden');
+      document.getElementById('hyrox-paces-display').classList.remove('hidden');
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cbb1b718388154c',t:'MTc3MDcyMTI3Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
